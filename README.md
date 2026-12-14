@@ -44,32 +44,51 @@ docker-compose.yml
 ## Credenciales de prueba (RBAC)
 | Usuario | Contraseña | Rol | Permisos |
 |---|---|---|---|
-| `admin` | `admin123` | `ADMINISTRADOR` | Acceso completo (incluye Ajustes, Traspasos y costos) |
+| `admin` | `admin123` *(PIN `1234`)* | `ADMINISTRADOR` | Acceso completo (incluye Ajustes, Traspasos y costos) |
 | `ana` | `ana123` | `EMPLEADO_CONFIANZA` | Entradas, lotes, reportes valuado/Kardex y consulta |
 | `carlos` | `carlos123` | `EMPLEADO` | Solo consulta de stock/bajos/lotes/alertas (sin costos ni reportes valuados) |
 
 ## Cómo levantar el proyecto en local
 
-1. **Base de datos (MySQL 8 con Docker)**
-   ```bash
-   docker compose up -d
-   ```
-   Crea automáticamente la base `abarrotec_inventario` (33 tablas, 10 triggers) con datos de prueba.
+### Opción A: Con Docker (MySQL 8)
+```bash
+docker compose up -d
+```
+Crea automáticamente la base `abarrotec_inventario` (33 tablas, 10 triggers) con datos de prueba.
 
-2. **Backend (Express 5)**
-   ```bash
-   cd backend
-   cp .env.example .env
-   npm install
-   npm run dev
+### Opción B: Sin Docker (Windows + XAMPP / MariaDB)
+1. Abrir **XAMPP Control Panel** e iniciar **MySQL**.
+2. En CMD, en la raíz del proyecto, crear y cargar la base de datos:
+   ```cmd
+   C:\xampp\mysql\bin\mysql.exe -u root -e "DROP DATABASE IF EXISTS abarrotec_inventario; CREATE DATABASE abarrotec_inventario CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;" && C:\xampp\mysql\bin\mysql.exe -u root abarrotec_inventario < db\integracion\01_int_tablas.sql && C:\xampp\mysql\bin\mysql.exe -u root abarrotec_inventario < db\producto\01_producto.sql && C:\xampp\mysql\bin\mysql.exe -u root abarrotec_inventario < db\inventario\01_inventario.sql && C:\xampp\mysql\bin\mysql.exe -u root abarrotec_inventario < db\credito\01_credito.sql && C:\xampp\mysql\bin\mysql.exe -u root abarrotec_inventario < db\integracion\02_int_datos_prueba.sql && C:\xampp\mysql\bin\mysql.exe -u root abarrotec_inventario < db\datos_prueba.sql
    ```
-   API en `http://localhost:3000` (health check: `GET /api/health`).
-   Para correr la suite E2E (con BD levantada y backend activo): `node backend/scripts/verify_e2e.mjs`.
+3. En `backend\.env` (copiado desde `backend\.env.example`), configurar:
+   ```env
+   DB_USER=root
+   DB_PASS=
+   ```
 
-3. **Frontend (React 18 + Vite)**
-   ```bash
-   cd frontend
-   npm install
-   npm run dev
-   ```
-   Interfaz web en `http://localhost:5173`.
+### Backend (Express 5) — Terminal 1
+```bash
+cd backend
+cp .env.example .env   # en Windows CMD: copy .env.example .env
+npm install
+npm run dev
+```
+API en `http://localhost:3000` (health check: `GET /api/health`).  
+Para correr la suite E2E (con BD levantada y backend activo): `node backend/scripts/verify_e2e.mjs`.
+
+### Frontend (React 18 + Vite) — Terminal 2
+```bash
+cd frontend
+npm install
+npm run dev
+```
+Interfaz web en `http://localhost:5173`.
+
+## Cómo integrar con otros módulos
+- **Única capa a modificar:** `db/integracion/` (tablas `int_*`) y `backend/src/modules/integration/integration.service.js`.
+- **Guía detallada:** ver [`docs/integracion.md`](docs/integracion.md).
+- **Diccionario de datos:** ver [`docs/diccionarios/inventario_producto_credito_diccionario_datos.md`](docs/diccionarios/inventario_producto_credito_diccionario_datos.md).
+- **Endpoints principales:** `/api/health`, `/api/auth`, `/api/inventario`, `/api/productos` (solo lectura), `/api/integracion`.
+
