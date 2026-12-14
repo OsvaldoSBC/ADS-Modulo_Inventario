@@ -5,9 +5,10 @@ const TITULOS = {
   resumen: ['Panel Principal', 'Resumen operativo de inventario y catálogo (v2.3)'],
   stock: ['Existencias y Movimientos', 'Control de stock por almacén con Kardex inmutable'],
   productos: ['Catálogo de Productos', 'Alta y consulta de productos, códigos de barras e historial'],
-  lotes: ['Lotes y Caducidades', 'Seguimiento PEPS y control de vencimientos'],
-  kardex: ['Kardex Histórico', 'Bitácora inmutable protegida por triggers en MySQL'],
-  alertas: ['Alertas Preventivas', 'Stock mínimo y lotes próximos a caducar'],
+  lotes: ['Lotes y Caducidades', 'Seguimiento PEPS y control de vencimientos (MI-CU1, MI-RN7)'],
+  traspasos: ['Traspasos entre Almacenes', 'Traslados auditados con Kardex dual (MI-CU7)'],
+  kardex: ['Kardex Histórico', 'Bitácora inmutable protegida por triggers en MySQL (MI-RN1)'],
+  alertas: ['Alertas Preventivas', 'Stock mínimo y lotes próximos a caducar (MI-CU9)'],
   integracion: ['Capa de Integración (int_*)', 'Datos externos desacoplados de otros equipos'],
 };
 
@@ -23,6 +24,7 @@ export default function App() {
   const [catalogos, setCatalogos] = useState({ departamentos: [], unidades: [], impuestos: [], proveedores: [] });
   const [almacenes, setAlmacenes] = useState([]);
   const [lotes, setLotes] = useState([]);
+  const [traspasos, setTraspasos] = useState([]);
   const [alertas, setAlertas] = useState([]);
   const [usuarios, setUsuarios] = useState([]);
   const [movimientos, setMovimientos] = useState([]);
@@ -39,6 +41,23 @@ export default function App() {
     motivo: '',
   });
 
+  const [loteForm, setLoteForm] = useState({
+    id_producto: '',
+    id_almacen: '',
+    numero_lote: '',
+    fecha_caducidad: '',
+    cantidad: '',
+    costo_unitario: '',
+  });
+
+  const [traspForm, setTraspForm] = useState({
+    id_almacen_origen: '2',
+    id_almacen_destino: '1',
+    id_producto: '',
+    cantidad: '',
+    observaciones: '',
+  });
+
   const [prodForm, setProdForm] = useState({
     sku: '',
     codigo_barras: '',
@@ -48,13 +67,14 @@ export default function App() {
     id_impuesto: '1',
     id_proveedor_principal: '',
     precio_costo: '',
+    regla_redondeo: 'SIN_REDONDEO',
     precio_venta: '',
   });
 
   async function cargarTodo(q = busqueda) {
     try {
       setError('');
-      const [h, res, st, pr, cat, alm, lot, alr, usr, mov, suc, cli, vta, fp, trn] = await Promise.all([
+      const [h, res, st, pr, cat, alm, lot, tr, alr, usr, mov, suc, cli, vta, fp, trn] = await Promise.all([
         api.health(),
         api.resumen(),
         api.stock(),
@@ -62,6 +82,7 @@ export default function App() {
         api.catalogos(),
         api.almacenes(),
         api.lotes(),
+        api.traspasos(),
         api.alertas(),
         api.integracion.usuarios(),
         api.movimientos(),
@@ -78,17 +99,18 @@ export default function App() {
       setCatalogos(cat);
       setAlmacenes(alm);
       setLotes(lot);
+      setTraspasos(tr);
       setAlertas(alr);
       setUsuarios(usr);
       setMovimientos(mov);
       setIntegracion({ sucursales: suc, clientes: cli, ventas: vta, formasPago: fp, turnos: trn });
 
-      setMovForm((f) => ({
-        ...f,
-        id_producto: f.id_producto || String(pr[0]?.id_producto || ''),
-        id_almacen: f.id_almacen || String(alm[0]?.id_almacen || ''),
-        id_usuario: f.id_usuario || String(usr[0]?.id_usuario || ''),
-      }));
+      const defProd = String(pr[0]?.id_producto || '');
+      const defAlm = String(alm[0]?.id_almacen || '');
+      const defUsr = String(usr[0]?.id_usuario || '');
+      setMovForm((f) => ({ ...f, id_producto: f.id_producto || defProd, id_almacen: f.id_almacen || defAlm, id_usuario: f.id_usuario || defUsr }));
+      setLoteForm((f) => ({ ...f, id_producto: f.id_producto || defProd, id_almacen: f.id_almacen || defAlm }));
+      setTraspForm((f) => ({ ...f, id_producto: f.id_producto || defProd }));
     } catch (err) {
       setError(err.message);
     }
@@ -134,10 +156,67 @@ export default function App() {
         id_impuesto: Number(prodForm.id_impuesto),
         id_proveedor_principal: prodForm.id_proveedor_principal ? Number(prodForm.id_proveedor_principal) : null,
         precio_costo: Number(prodForm.precio_costo || 0),
+        regla_redondeo: prodForm.regla_redondeo,
         precio_venta: Number(prodForm.precio_venta || 0),
       });
-      setNotice(`Producto #${res.id_producto} creado con registro en historial de precios.`);
+      setNotice(res.mensaje || `Producto #${res.id_producto} creado.`);
       setProdForm((f) => ({ ...f, sku: '', codigo_barras: '', descripcion: '', precio_costo: '', precio_venta: '' }));
+      await cargarTodo();
+    } catch (err) {
+      setError(err.message);
+    }
+  }
+
+  async function onEliminarProducto(id, desc) {
+    if (!window.confirm(`¿Dar de baja "${desc}"? Si tiene historial se marcará como Inactivo (MP-RN24).`)) return;
+    setError('');
+    setNotice('');
+    try {
+      const res = await api.eliminarProducto(id);
+      setNotice(res.mensaje);
+      await cargarTodo();
+    } catch (err) {
+      setError(err.message);
+    }
+  }
+
+  async function onCrearLote(e) {
+    e.preventDefault();
+    setError('');
+    setNotice('');
+    try {
+      const res = await api.crearLote({
+        id_producto: Number(loteForm.id_producto),
+        id_almacen: Number(loteForm.id_almacen),
+        id_usuario: Number(movForm.id_usuario || 1),
+        numero_lote: loteForm.numero_lote,
+        fecha_caducidad: loteForm.fecha_caducidad || null,
+        cantidad: Number(loteForm.cantidad),
+        costo_unitario: Number(loteForm.costo_unitario || 0),
+      });
+      setNotice(res.mensaje);
+      setLoteForm((f) => ({ ...f, numero_lote: '', fecha_caducidad: '', cantidad: '', costo_unitario: '' }));
+      await cargarTodo();
+    } catch (err) {
+      setError(err.message);
+    }
+  }
+
+  async function onCrearTraspaso(e) {
+    e.preventDefault();
+    setError('');
+    setNotice('');
+    try {
+      const res = await api.crearTraspaso({
+        id_almacen_origen: Number(traspForm.id_almacen_origen),
+        id_almacen_destino: Number(traspForm.id_almacen_destino),
+        id_producto: Number(traspForm.id_producto),
+        id_usuario_admin: Number(movForm.id_usuario || 1),
+        cantidad: Number(traspForm.cantidad),
+        observaciones: traspForm.observaciones,
+      });
+      setNotice(`${res.folio}: ${res.mensaje}`);
+      setTraspForm((f) => ({ ...f, cantidad: '', observaciones: '' }));
       await cargarTodo();
     } catch (err) {
       setError(err.message);
@@ -181,6 +260,9 @@ export default function App() {
         </button>
         <button className={`nav-item ${tab === 'lotes' ? 'active' : ''}`} onClick={() => setTab('lotes')}>
           <span>Lotes / Caducidad</span>
+        </button>
+        <button className={`nav-item ${tab === 'traspasos' ? 'active' : ''}`} onClick={() => setTab('traspasos')}>
+          <span>Traspasos</span>
         </button>
         <button className={`nav-item ${tab === 'kardex' ? 'active' : ''}`} onClick={() => setTab('kardex')}>
           <span>Kardex</span>
@@ -382,6 +464,15 @@ export default function App() {
                     </select>
                   </label>
                   <label>Costo<input type="number" step="0.01" min="0" value={prodForm.precio_costo} onChange={(e) => setProdForm({ ...prodForm, precio_costo: e.target.value })} /></label>
+                  <label>
+                    Redondeo (F3)
+                    <select value={prodForm.regla_redondeo} onChange={(e) => setProdForm({ ...prodForm, regla_redondeo: e.target.value })}>
+                      <option value="SIN_REDONDEO">Sin redondeo</option>
+                      <option value="00">Entero (.00)</option>
+                      <option value="50">Medio (.50)</option>
+                      <option value="90">Comercial (.90)</option>
+                    </select>
+                  </label>
                   <label>Precio venta<input type="number" step="0.01" min="0" value={prodForm.precio_venta} onChange={(e) => setProdForm({ ...prodForm, precio_venta: e.target.value })} /></label>
                   <button type="submit" className="primary">Crear producto</button>
                 </form>
@@ -391,14 +482,14 @@ export default function App() {
                 <div className="toolbar">
                   <h2 style={{ margin: 0 }}>Catálogo maestro</h2>
                   <form onSubmit={(e) => { e.preventDefault(); cargarTodo(busqueda); }} style={{ display: 'flex', gap: 8 }}>
-                    <input placeholder="SKU, nombre o código..." value={busqueda} onChange={(e) => setBusqueda(e.target.value)} />
+                    <input placeholder="SKU, nombre, código o %" value={busqueda} onChange={(e) => setBusqueda(e.target.value)} />
                     <button type="submit" className="primary">Buscar</button>
                   </form>
                 </div>
                 <div className="table-wrap">
                   <table>
                     <thead>
-                      <tr><th>SKU</th><th>Código barras</th><th>Descripción</th><th>Departamento</th><th>Costo</th><th>Venta</th><th>Impuesto</th><th>Stock total</th></tr>
+                      <tr><th>SKU</th><th>Código barras</th><th>Descripción</th><th>Departamento</th><th>Costo</th><th>Venta</th><th>Impuesto</th><th>Stock total</th><th>Acción</th></tr>
                     </thead>
                     <tbody>
                       {productos.map((p) => (
@@ -411,6 +502,7 @@ export default function App() {
                           <td>${Number(p.precio_venta).toFixed(2)}</td>
                           <td><span className="badge info">{p.impuesto_codigo}</span></td>
                           <td><strong>{p.stock_total}</strong> {p.unidad_venta}</td>
+                          <td><button className="secondary" onClick={() => onEliminarProducto(p.id_producto, p.descripcion)}>Baja</button></td>
                         </tr>
                       ))}
                     </tbody>
@@ -421,32 +513,113 @@ export default function App() {
           )}
 
           {tab === 'lotes' && (
-            <section className="card">
-              <h2>Lotes y fechas de caducidad (PEPS)</h2>
-              <div className="table-wrap">
-                <table>
-                  <thead>
-                    <tr><th>Lote</th><th>Producto</th><th>Almacén</th><th>Caducidad</th><th>Inicial / Restante</th><th>Estatus</th></tr>
-                  </thead>
-                  <tbody>
-                    {lotes.map((l) => (
-                      <tr key={l.id_lote}>
-                        <td><strong>{l.numero_lote}</strong></td>
-                        <td>{l.sku} · {l.producto}</td>
-                        <td>{l.almacen}</td>
-                        <td>{l.fecha_caducidad ? new Date(l.fecha_caducidad).toLocaleDateString('es-MX') : 'Sin caducidad'}</td>
-                        <td>{l.cantidad_inicial} / <strong>{l.cantidad_restante}</strong></td>
-                        <td>
-                          <span className={`badge ${l.estatus === 'VIGENTE' ? 'ok' : l.estatus === 'POR_VENCER' ? 'warn' : 'err'}`}>
-                            {l.estatus}
-                          </span>
-                        </td>
-                      </tr>
-                    ))}
-                  </tbody>
-                </table>
-              </div>
-            </section>
+            <>
+              <section className="card">
+                <h2>Registrar entrada de lote (MI-CU1)</h2>
+                <form className="grid-form" onSubmit={onCrearLote}>
+                  <label>
+                    Producto
+                    <select value={loteForm.id_producto} onChange={(e) => setLoteForm({ ...loteForm, id_producto: e.target.value })}>
+                      {productos.map((p) => <option key={p.id_producto} value={p.id_producto}>{p.sku} · {p.descripcion}</option>)}
+                    </select>
+                  </label>
+                  <label>
+                    Almacén
+                    <select value={loteForm.id_almacen} onChange={(e) => setLoteForm({ ...loteForm, id_almacen: e.target.value })}>
+                      {almacenes.map((a) => <option key={a.id_almacen} value={a.id_almacen}>{a.nombre}</option>)}
+                    </select>
+                  </label>
+                  <label>Número de lote<input required value={loteForm.numero_lote} onChange={(e) => setLoteForm({ ...loteForm, numero_lote: e.target.value })} /></label>
+                  <label>Caducidad<input type="date" value={loteForm.fecha_caducidad} onChange={(e) => setLoteForm({ ...loteForm, fecha_caducidad: e.target.value })} /></label>
+                  <label>Cantidad<input type="number" step="0.001" min="0.001" required value={loteForm.cantidad} onChange={(e) => setLoteForm({ ...loteForm, cantidad: e.target.value })} /></label>
+                  <label>Costo unit.<input type="number" step="0.01" min="0" value={loteForm.costo_unitario} onChange={(e) => setLoteForm({ ...loteForm, costo_unitario: e.target.value })} /></label>
+                  <button type="submit" className="primary">Ingresar lote</button>
+                </form>
+              </section>
+
+              <section className="card">
+                <h2>Lotes y fechas de caducidad (PEPS)</h2>
+                <div className="table-wrap">
+                  <table>
+                    <thead>
+                      <tr><th>Lote</th><th>Producto</th><th>Almacén</th><th>Caducidad</th><th>Inicial / Restante</th><th>Estatus</th></tr>
+                    </thead>
+                    <tbody>
+                      {lotes.map((l) => (
+                        <tr key={l.id_lote}>
+                          <td><strong>{l.numero_lote}</strong></td>
+                          <td>{l.sku} · {l.producto}</td>
+                          <td>{l.almacen}</td>
+                          <td>{l.fecha_caducidad ? new Date(l.fecha_caducidad).toLocaleDateString('es-MX') : 'Sin caducidad'}</td>
+                          <td>{l.cantidad_inicial} / <strong>{l.cantidad_restante}</strong></td>
+                          <td>
+                            <span className={`badge ${l.estatus === 'VIGENTE' ? 'ok' : l.estatus === 'POR_VENCER' ? 'warn' : 'err'}`}>
+                              {l.estatus}
+                            </span>
+                          </td>
+                        </tr>
+                      ))}
+                    </tbody>
+                  </table>
+                </div>
+              </section>
+            </>
+          )}
+
+          {tab === 'traspasos' && (
+            <>
+              <section className="card">
+                <h2>Nuevo traspaso entre almacenes (MI-CU7)</h2>
+                <form className="grid-form" onSubmit={onCrearTraspaso}>
+                  <label>
+                    Origen
+                    <select value={traspForm.id_almacen_origen} onChange={(e) => setTraspForm({ ...traspForm, id_almacen_origen: e.target.value })}>
+                      {almacenes.map((a) => <option key={a.id_almacen} value={a.id_almacen}>{a.nombre}</option>)}
+                    </select>
+                  </label>
+                  <label>
+                    Destino
+                    <select value={traspForm.id_almacen_destino} onChange={(e) => setTraspForm({ ...traspForm, id_almacen_destino: e.target.value })}>
+                      {almacenes.map((a) => <option key={a.id_almacen} value={a.id_almacen}>{a.nombre}</option>)}
+                    </select>
+                  </label>
+                  <label>
+                    Producto
+                    <select value={traspForm.id_producto} onChange={(e) => setTraspForm({ ...traspForm, id_producto: e.target.value })}>
+                      {productos.map((p) => <option key={p.id_producto} value={p.id_producto}>{p.sku} · {p.descripcion}</option>)}
+                    </select>
+                  </label>
+                  <label>Cantidad<input type="number" step="0.001" min="0.001" required value={traspForm.cantidad} onChange={(e) => setTraspForm({ ...traspForm, cantidad: e.target.value })} /></label>
+                  <label>Observaciones<input type="text" placeholder="Ej. Surtir mostrador" value={traspForm.observaciones} onChange={(e) => setTraspForm({ ...traspForm, observaciones: e.target.value })} /></label>
+                  <button type="submit" className="primary">Ejecutar traspaso</button>
+                </form>
+              </section>
+
+              <section className="card">
+                <h2>Historial de traspasos</h2>
+                <div className="table-wrap">
+                  <table>
+                    <thead>
+                      <tr><th>Folio</th><th>Fecha</th><th>Producto</th><th>Origen → Destino</th><th>Cantidad</th><th>Usuario</th><th>Estado</th></tr>
+                    </thead>
+                    <tbody>
+                      {traspasos.map((t, i) => (
+                        <tr key={`${t.id_traspaso}-${i}`}>
+                          <td><strong>{t.folio}</strong></td>
+                          <td>{new Date(t.fecha_traspaso).toLocaleString('es-MX')}</td>
+                          <td>{t.sku} · {t.producto}</td>
+                          <td>{t.almacen_origen} → {t.almacen_destino}</td>
+                          <td>{t.cantidad}</td>
+                          <td>{t.usuario || '—'}</td>
+                          <td><span className="badge ok">{t.estado}</span></td>
+                        </tr>
+                      ))}
+                      {!traspasos.length && <tr><td colSpan={7}>Sin traspasos registrados aún.</td></tr>}
+                    </tbody>
+                  </table>
+                </div>
+              </section>
+            </>
           )}
 
           {tab === 'kardex' && (

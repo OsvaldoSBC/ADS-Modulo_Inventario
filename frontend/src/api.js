@@ -18,9 +18,13 @@ export const api = {
   catalogos: () => request('/catalogos'),
   productos: (q = '') => request(`/productos${q ? `?q=${encodeURIComponent(q)}` : ''}`),
   crearProducto: (body) => request('/productos', { method: 'POST', body: JSON.stringify(body) }),
+  eliminarProducto: (id) => request(`/productos/${id}`, { method: 'DELETE' }),
   almacenes: () => request('/inventario/almacenes'),
   stock: () => request('/inventario/stock'),
   lotes: () => request('/inventario/lotes'),
+  crearLote: (body) => request('/inventario/lotes', { method: 'POST', body: JSON.stringify(body) }),
+  traspasos: () => request('/inventario/traspasos'),
+  crearTraspaso: (body) => request('/inventario/traspasos', { method: 'POST', body: JSON.stringify(body) }),
   movimientos: () => request('/inventario/movimientos'),
   registrarMovimiento: (body) =>
     request('/inventario/movimientos', { method: 'POST', body: JSON.stringify(body) }),
