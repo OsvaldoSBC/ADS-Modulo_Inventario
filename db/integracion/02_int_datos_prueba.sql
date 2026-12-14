@@ -1,4 +1,5 @@
 -- Datos de prueba de las tablas int_* (solo desarrollo).
+SET NAMES utf8mb4;
 INSERT INTO int_sucursal VALUES
  (1,'MATRIZ','Sucursal Matriz',1,1),
  (2,'SUC02','Sucursal Norte',0,1);

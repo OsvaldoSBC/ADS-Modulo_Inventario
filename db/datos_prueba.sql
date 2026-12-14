@@ -1,5 +1,6 @@
 -- Datos de prueba de producto e inventario (solo desarrollo).
 -- Los ids deben coincidir con db/integracion/02_int_datos_prueba.sql.
+SET NAMES utf8mb4;
 INSERT INTO unidad_medida (id_unidad, clave_sat, codigo, nombre, permite_decimales) VALUES
  (1,'H87','PZA','Pieza',0),
  (2,'KGM','KG','Kilogramo',1);
