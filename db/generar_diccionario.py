@@ -12,7 +12,7 @@ def q(sql):
 
 MOD = {
     'Integración (int_*)': [
-        'int_sucursal', 'int_usuario', 'int_caja_turno', 'int_forma_pago',
+        'int_sucursal', 'int_usuario', 'int_usuario_auth', 'int_caja_turno', 'int_forma_pago',
         'int_cliente', 'int_venta', 'int_detalle_venta',
     ],
     'Producto': [

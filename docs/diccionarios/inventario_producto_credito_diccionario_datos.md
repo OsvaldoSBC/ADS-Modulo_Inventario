@@ -29,6 +29,14 @@ Las columnas con `Ref. int_*` apuntan al módulo de integración y **no tienen F
 | rol | varchar(30) | No |  |  |  |
 | activo | tinyint(1) | No |  | 1 |  |
 
+### `int_usuario_auth`
+
+| Columna | Tipo | Nulo | Clave / Referencia | Default | Notas |
+|---|---|---|---|---|---|
+| id_usuario | int | No | PK |  |  |
+| contrasena_hash | varchar(255) | No |  |  |  |
+| pin_autorizacion_hash | varchar(255) | Sí |  |  |  |
+
 ### `int_caja_turno`
 
 | Columna | Tipo | Nulo | Clave / Referencia | Default | Notas |

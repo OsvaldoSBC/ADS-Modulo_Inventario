@@ -33,4 +33,7 @@ UNION ALL SELECT 'historial_credito.id_usuario', COUNT(*)
 UNION ALL SELECT 'int_venta.id_almacen (almacen)', COUNT(*)
   FROM int_venta t LEFT JOIN almacen x ON x.id_almacen = t.id_almacen WHERE x.id_almacen IS NULL
 UNION ALL SELECT 'int_detalle_venta.id_producto (producto)', COUNT(*)
-  FROM int_detalle_venta t LEFT JOIN producto x ON x.id_producto = t.id_producto WHERE x.id_producto IS NULL;
+  FROM int_detalle_venta t LEFT JOIN producto x ON x.id_producto = t.id_producto WHERE x.id_producto IS NULL
+UNION ALL SELECT 'int_usuario_auth.id_usuario (int_usuario)', COUNT(*)
+  FROM int_usuario_auth t LEFT JOIN int_usuario x ON x.id_usuario = t.id_usuario WHERE x.id_usuario IS NULL;
+

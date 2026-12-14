@@ -14,6 +14,7 @@ Nuestros módulos (**producto, inventario, crédito**) se basan en `00_ABARROTEC
 |---|---|---|
 | `int_sucursal` | `id_sucursal INT` | codigo, nombre, es_matriz, activa |
 | `int_usuario` | `id_usuario INT` | id_sucursal_principal, nombre_completo, username, rol, activo |
+| `int_usuario_auth` | `id_usuario INT` | contrasena_hash, pin_autorizacion_hash (auxiliar local para RBAC `RNF2` / `msj22`) |
 | `int_caja_turno` | `id_turno BIGINT` | id_sucursal, id_usuario_empleado, caja_numero, fondo_inicial, efectivo_esperado, total_ventas_credito, fecha_apertura, fecha_cierre, estado |
 | `int_forma_pago` | `id_forma_pago INT` | codigo, nombre, afecta_efectivo_caja, requiere_referencia, comision_porcentaje, habilitada |
 | `int_cliente` | `id_cliente BIGINT` | codigo, tipo, nombre_completo, rfc, telefono_principal, email, direccion_completa, activo |

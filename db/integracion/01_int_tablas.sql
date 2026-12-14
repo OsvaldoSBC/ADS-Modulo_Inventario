@@ -109,3 +109,13 @@ CREATE TABLE IF NOT EXISTS int_detalle_venta (
     KEY idx_int_dv_venta (id_venta),
     KEY idx_int_dv_producto (id_producto)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+-- Tabla auxiliar local para autenticacion (RNF2) y PIN de administrador (msj22).
+-- Mantiene intacto el contrato minimo de int_usuario.
+CREATE TABLE IF NOT EXISTS int_usuario_auth (
+    id_usuario INT NOT NULL,
+    contrasena_hash VARCHAR(255) NOT NULL,
+    pin_autorizacion_hash VARCHAR(255) NULL DEFAULT NULL,
+    PRIMARY KEY (id_usuario)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
