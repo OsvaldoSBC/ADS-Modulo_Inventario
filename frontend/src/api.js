@@ -14,20 +14,24 @@ async function request(path, options = {}) {
 
 export const api = {
   health: () => request('/health'),
+  resumen: () => request('/inventario/resumen'),
   catalogos: () => request('/catalogos'),
   productos: (q = '') => request(`/productos${q ? `?q=${encodeURIComponent(q)}` : ''}`),
   crearProducto: (body) => request('/productos', { method: 'POST', body: JSON.stringify(body) }),
   almacenes: () => request('/inventario/almacenes'),
   stock: () => request('/inventario/stock'),
+  lotes: () => request('/inventario/lotes'),
   movimientos: () => request('/inventario/movimientos'),
   registrarMovimiento: (body) =>
     request('/inventario/movimientos', { method: 'POST', body: JSON.stringify(body) }),
   alertas: () => request('/inventario/alertas'),
+  atenderAlerta: (id) => request(`/inventario/alertas/${id}/atender`, { method: 'PATCH' }),
   integracion: {
     sucursales: () => request('/integracion/sucursales'),
     usuarios: () => request('/integracion/usuarios'),
     clientes: () => request('/integracion/clientes'),
     ventas: () => request('/integracion/ventas'),
-    ordenesCompra: () => request('/integracion/ordenes-compra'),
+    formasPago: () => request('/integracion/formas-pago'),
+    turnos: () => request('/integracion/turnos'),
   },
 };
