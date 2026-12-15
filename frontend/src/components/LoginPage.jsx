@@ -5,9 +5,9 @@ import { useTheme } from '../context/ThemeContext.jsx';
 import ToastBanner from './ToastBanner.jsx';
 
 const QUICK_USERS = [
-  { username: 'admin', pass: 'admin123', label: 'Osvaldo', rol: 'Administrador' },
-  { username: 'ana', pass: 'ana123', label: 'Ana', rol: 'Encargado' },
-  { username: 'carlos', pass: 'carlos123', label: 'Carlos', rol: 'Empleado' },
+  { username: 'admin', pass: 'admin123', label: 'Administrador', rol: 'Acceso total' },
+  { username: 'confianza', pass: 'confianza123', label: 'Confianza', rol: 'Operación' },
+  { username: 'empleado', pass: 'empleado123', label: 'Empleado', rol: 'Caja y consulta' },
 ];
 
 export default function LoginPage({ subtitle = 'Punto de Venta · Producto', description = 'Catálogo maestro, tarifas, promociones y etiquetas' }) {

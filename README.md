@@ -73,8 +73,8 @@ Para desarrollo local ejecutar `npm run dev` (`http://localhost:5173`).
 | Usuario | Contraseña | Rol |
 |---|---|---|
 | `admin` | `admin123` (PIN `1234`) | `ADMINISTRADOR` |
-| `ana` | `ana123` | `EMPLEADO_CONFIANZA` |
-| `carlos` | `carlos123` | `EMPLEADO` |
+| `confianza` | `confianza123` | `EMPLEADO_CONFIANZA` |
+| `empleado` | `empleado123` | `EMPLEADO` |
 
 ## API principal
 - `/api/health`, `/api/auth`, `/api/catalogos`, `/api/productos`, `/api/departamentos`, `/api/promociones`, `/api/integracion`, `/api/auditoria/corte-anual`.

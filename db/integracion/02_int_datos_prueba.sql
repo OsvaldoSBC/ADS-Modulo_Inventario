@@ -6,18 +6,18 @@ INSERT IGNORE INTO int_sucursal (id_sucursal, codigo, nombre, es_matriz, activa)
   (2, 'SUC-02', 'Sucursal Norte', 0, 1);
 
 INSERT IGNORE INTO int_usuario (id_usuario, id_sucursal_principal, nombre_completo, username, rol, activo) VALUES
-  (1, 1, 'Osvaldo Administrador', 'admin', 'ADMINISTRADOR', 1),
-  (2, 1, 'Ana Encargada', 'ana', 'EMPLEADO_CONFIANZA', 1),
-  (3, 1, 'Carlos Cajero', 'carlos', 'EMPLEADO', 1);
+  (1, 1, 'Administrador', 'admin', 'ADMINISTRADOR', 1),
+  (2, 1, 'Empleado de confianza', 'confianza', 'EMPLEADO_CONFIANZA', 1),
+  (3, 1, 'Empleado', 'empleado', 'EMPLEADO', 1);
 
--- Credenciales de prueba (RNF2 / msj22):
---   admin  / admin123  (PIN autorizacion: 1234)
---   ana    / ana123
---   carlos / carlos123
+-- Credenciales iniciales:
+--   admin     / admin123     (PIN autorizacion: 1234)
+--   confianza / confianza123
+--   empleado  / empleado123
 INSERT IGNORE INTO int_usuario_auth (id_usuario, contrasena_hash, pin_autorizacion_hash) VALUES
   (1, '$2b$10$psDufvaIqe1Yj4G2SEu/nute3tyaQHI5TfzqZt184ANHkICDo/dkG', '$2b$10$DF.tJntDSfCrIvwjUj5kN.7olh.qPF7JYs/6N802Ofaia/ADGULp.'),
-  (2, '$2b$10$1c300k.UQBUmUwcH/A3PcOeKvt5Nn2VUOb5jVRCbWPS/45IzAY29O', NULL),
-  (3, '$2b$10$gGn9Jhg/OZrrlH3LH1h5yeweHIq96X0nbrIF2aIBzRIOUUJQESNfy', NULL);
+  (2, '$2b$10$tCorTjk8Mw9s.IZ4Uc3f/eloJQFo4tCc1hajzPuZ47eHdAVO4UVHu', NULL),
+  (3, '$2b$10$sAquV7yN0lBzmSSziJY2EuBxkqNj1Ip8dNNvQ6g.EN0UNvblL5DBK', NULL);
 
 INSERT IGNORE INTO int_forma_pago (id_forma_pago, codigo, nombre, afecta_efectivo_caja, requiere_referencia, comision_porcentaje, habilitada) VALUES
   (1, 'EFECTIVO',      'Efectivo',      1, 0, 0.00, 1),
