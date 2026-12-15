@@ -40,3 +40,9 @@ CREATE VIEW int_usuario AS
   FROM otra_base.usuarios u;
 ```
 Si el otro equipo solo entrega API o exportaciones, se mantiene la tabla y se sincroniza desde un proceso externo.
+
+## Integración en la interfaz gráfica (barra superior estilo Eleventa)
+- **Acoplar otro módulo dentro de esta interfaz:** registrar su componente React en `frontend/src/modulesRegistry.js` (slots `ventas`, `productos`, `credito`) o definir su URL en `VITE_MODULE_<ID>_URL` / desde la vista del módulo en la barra superior (`F1`–`F6`).
+- **Incrustar Inventario en otra interfaz:** importar `<InventarioModule embedded />` desde `frontend/src/InventarioModule.jsx`; incluye subnavegación propia sin duplicar header ni sidebar.
+- **Vista rápida sin servidor:** abrir `docs/vista_rapida_inventario.html` directamente en cualquier navegador.
+

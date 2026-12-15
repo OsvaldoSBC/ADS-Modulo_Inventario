@@ -1,0 +1,239 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Abarrotec · Vista Rápida (Módulo de Inventario)</title>
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 36 36'%3E%3Crect width='36' height='36' rx='10' fill='%235e35b1'/%3E%3Ctext x='50%25' y='54%25' text-anchor='middle' dominant-baseline='middle' fill='white' font-family='Arial' font-weight='bold' font-size='20'%3EA%3C/text%3E%3C/svg%3E" />
+  <style>
+    :root {
+      --paper: #ffffff; --canvas: #eef2f6; --grey-50: #f8fafc; --grey-200: #e3e8ef;
+      --grey-500: #697586; --grey-700: #364152; --grey-900: #121926;
+      --purple-light: #ede7f6; --purple-dark: #5e35b1;
+      --blue-light: #e3f2fd; --blue-dark: #1e88e5; --blue-800: #1565c0;
+      --ok-bg: #dcfce7; --ok-tx: #166534;
+      --warn-bg: #fef3c7; --warn-tx: #92400e;
+      --err-bg: #ffe4e6; --err-tx: #be123c;
+    }
+    * { box-sizing: border-box; }
+    body { margin: 0; font-family: 'Segoe UI', Roboto, Arial, sans-serif; background: var(--canvas); color: var(--grey-700); font-size: 14px; }
+    header { background: var(--paper); border-bottom: 1px solid var(--grey-200); padding: 12px 20px; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; }
+    .brand { display: flex; align-items: center; gap: 10px; }
+    .logo { width: 36px; height: 36px; border-radius: 10px; background: linear-gradient(135deg, var(--purple-dark), var(--blue-dark)); color: #fff; font-weight: 700; display: grid; place-items: center; font-size: 17px; }
+    .mod-bar { background: var(--paper); border-bottom: 1px solid var(--grey-200); padding: 8px 20px; display: flex; align-items: center; gap: 8px; overflow-x: auto; position: sticky; top: 0; z-index: 20; }
+    .mod-btn { display: inline-flex; align-items: center; gap: 8px; padding: 7px 12px; border-radius: 8px; border: 1px solid var(--grey-200); background: var(--grey-50); color: var(--grey-700); font-weight: 600; font-size: 13px; cursor: pointer; white-space: nowrap; }
+    .mod-btn.ext { border-style: dashed; }
+    .mod-btn.active { background: linear-gradient(135deg, var(--purple-dark), var(--blue-dark)); color: #fff; border-color: transparent; }
+    .sc { font-size: 11px; padding: 1px 6px; border-radius: 5px; background: var(--grey-200); color: var(--grey-700); }
+    .mod-btn.active .sc { background: rgba(255,255,255,.22); color: #fff; }
+    .pill { font-size: 11px; padding: 2px 7px; border-radius: 999px; font-weight: 700; }
+    .pill.err { background: var(--err-bg); color: var(--err-tx); }
+    .pill.ok { background: var(--ok-bg); color: var(--ok-tx); }
+    .pill.warn { background: var(--warn-bg); color: var(--warn-tx); }
+    .pill.info { background: var(--blue-light); color: var(--blue-800); }
+    .shell { max-width: 1280px; margin: 18px auto; padding: 0 16px; display: flex; gap: 16px; align-items: flex-start; }
+    .sidebar { width: 230px; flex-shrink: 0; background: var(--paper); border: 1px solid var(--grey-200); border-radius: 12px; padding: 10px; display: flex; flex-direction: column; gap: 4px; }
+    .side-btn { border: none; background: transparent; padding: 9px 12px; border-radius: 8px; text-align: left; font-size: 13px; font-weight: 500; color: var(--grey-700); cursor: pointer; display: flex; justify-content: space-between; align-items: center; }
+    .side-btn:hover, .side-btn.active { background: var(--purple-light); color: var(--purple-dark); font-weight: 600; }
+    .main { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 14px; }
+    .card { background: var(--paper); border: 1px solid var(--grey-200); border-radius: 12px; padding: 16px; }
+    .kpis { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 14px; }
+    .kpi { border-radius: 12px; padding: 16px; color: #fff; }
+    .kpi.purple { background: linear-gradient(135deg, #5e35b1, #4527a0); }
+    .kpi.blue { background: linear-gradient(135deg, #1e88e5, #1565c0); }
+    .kpi.slate { background: var(--paper); color: var(--grey-900); border: 1px solid var(--grey-200); }
+    .kpi-val { font-size: 24px; font-weight: 700; margin: 6px 0 2px; }
+    table { width: 100%; border-collapse: collapse; font-size: 12.5px; }
+    th, td { padding: 8px 10px; border-bottom: 1px solid var(--grey-200); text-align: left; }
+    th { color: var(--grey-500); font-weight: 600; background: var(--grey-50); }
+    code { font-family: Consolas, monospace; background: var(--grey-50); padding: 2px 5px; border-radius: 4px; color: var(--purple-dark); }
+    .btn { border: 1px solid var(--grey-200); background: var(--paper); color: var(--grey-900); padding: 7px 12px; border-radius: 8px; font-weight: 600; font-size: 12.5px; cursor: pointer; }
+    .btn.primary { background: var(--purple-dark); color: #fff; border-color: transparent; }
+    input, select { padding: 7px 10px; border-radius: 8px; border: 1px solid var(--grey-200); font-size: 12.5px; }
+    .toast { padding: 10px 14px; border-radius: 8px; font-size: 12.5px; font-weight: 600; display: none; justify-content: space-between; align-items: center; }
+    @media (max-width: 820px) { .shell { flex-direction: column; } .sidebar { width: 100%; flex-direction: row; overflow-x: auto; } }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="brand">
+      <div class="logo">A</div>
+      <div>
+        <div style="font-weight:700; color:var(--grey-900); font-size:16px;">Abarrotec · POS</div>
+        <div style="font-size:11.5px; color:var(--grey-500);">Vista rápida HTML (offline · sin servidor)</div>
+      </div>
+    </div>
+    <div style="display:flex; align-items:center; gap:8px;">
+      <label style="font-size:12px;">Rol:
+        <select id="roleSel">
+          <option value="ADMINISTRADOR">ADMINISTRADOR</option>
+          <option value="EMPLEADO_CONFIANZA">EMPLEADO_CONFIANZA</option>
+          <option value="EMPLEADO">EMPLEADO</option>
+        </select>
+      </label>
+      <span id="rolePill" class="pill info"></span>
+    </div>
+  </header>
+
+  <nav id="modBar" class="mod-bar" aria-label="Módulos del sistema"></nav>
+
+  <div class="shell">
+    <aside id="sidebar" class="sidebar"></aside>
+    <main class="main">
+      <div id="toast" class="toast"></div>
+      <div id="content" class="main" style="margin:0;"></div>
+    </main>
+  </div>
+
+  <script>
+    const state = {
+      role: 'ADMINISTRADOR',
+      mod: 'inventario',
+      tab: 'resumen',
+      productos: [
+        { id: 1, sku: 'LEC-001', desc: 'Leche Entera 1L', modo: 'PIEZA', usaInv: true, costo: 19.50, venta: 25.00, min: 12, most: 18, bod: 10 },
+        { id: 2, sku: 'ARR-001', desc: 'Arroz Súper Extra Kg', modo: 'GRANEL', usaInv: true, costo: 24.00, venta: 32.00, min: 15, most: 12, bod: 20 },
+        { id: 3, sku: 'ACE-001', desc: 'Aceite Vegetal 900ml', modo: 'PIEZA', usaInv: true, costo: 34.00, venta: 44.50, min: 10, most: 6, bod: 12 },
+        { id: 4, sku: 'KIT-DES-01', desc: 'Paquete Desayuno (Leche + Pan)', modo: 'KIT', usaInv: true, costo: 52.00, venta: 68.00, min: 0, most: 0, bod: 0 },
+        { id: 5, sku: 'PAN-001', desc: 'Pan Blanco Grande', modo: 'PIEZA', usaInv: true, costo: 32.50, venta: 42.00, min: 8, most: 9, bod: 4 },
+        { id: 6, sku: 'SRV-REC-01', desc: 'Recarga Telefónica $50', modo: 'SERVICIO', usaInv: false, costo: 48.00, venta: 50.00, min: 0, most: 0, bod: 0 },
+      ],
+      lotes: [
+        { lote: 'LOT-LEC-2026A', prod: 'Leche Entera 1L', alm: 'Mostrador', cad: '2026-12-28', cant: 6, est: 'POR_VENCER' },
+        { lote: 'LOT-LEC-2027B', prod: 'Leche Entera 1L', alm: 'Mostrador', cad: '2027-02-15', cant: 12, est: 'VIGENTE' },
+        { lote: 'LOT-PAN-EXP', prod: 'Pan Blanco Grande', alm: 'Mostrador', cad: '2026-12-01', cant: 4, est: 'CADUCADO' },
+      ],
+      kardex: [
+        { fecha: '2026-12-15 09:10', tipo: 'ENTRADA_STOCK', sku: 'LEC-001', cant: '+12', saldo: '6 → 18', motivo: 'Lote LOT-LEC-2027B' },
+        { fecha: '2026-12-15 10:05', tipo: 'SALIDA_VENTA', sku: 'ARR-001', cant: '-3', saldo: '15 → 12', motivo: 'Venta VTA-0004 (PEPS)' },
+      ],
+      alertas: [
+        { id: 1, tipo: 'STOCK_MINIMO', msg: 'msj4: Arroz Súper Extra Kg alcanzó mínimo (12 / 15).', ok: false },
+        { id: 2, tipo: 'PROXIMO_CADUCAR', msg: 'msj5: LOT-LEC-2026A caduca el 2026-12-28.', ok: false },
+        { id: 3, tipo: 'LOTE_CADUCADO', msg: 'msj6: LOT-PAN-EXP caducado (bloqueado).', ok: false },
+      ]
+    };
+
+    const MODS = [
+      { id: 'ventas', sc: 'F1', label: 'Ventas', ext: true, desc: 'Cobro en caja · consume POST /api/inventario/descuento-venta' },
+      { id: 'productos', sc: 'F2', label: 'Productos', ext: true, desc: 'Catálogo de artículos · expone /api/productos y Kits F2' },
+      { id: 'inventario', sc: 'F3', label: 'Inventario', ext: false, desc: 'Módulo de Inventario completo' },
+      { id: 'credito', sc: 'F4', label: 'Crédito', ext: true, desc: 'Líneas de crédito y abonos · integrado vía int_cliente' },
+      { id: 'integracion', sc: 'F6', label: 'Integración (int_*)', ext: false, desc: 'Capa desacoplada e integridad referencial' },
+    ];
+
+    const TABS = [
+      { id: 'resumen', label: 'Resumen', roles: ['ADMINISTRADOR', 'EMPLEADO_CONFIANZA', 'EMPLEADO'] },
+      { id: 'stock', label: 'Existencias / PEPS', roles: ['ADMINISTRADOR', 'EMPLEADO_CONFIANZA', 'EMPLEADO'] },
+      { id: 'lotes', label: 'Lotes y Caducidad', roles: ['ADMINISTRADOR', 'EMPLEADO_CONFIANZA', 'EMPLEADO'] },
+      { id: 'kardex', label: 'Kardex', roles: ['ADMINISTRADOR', 'EMPLEADO_CONFIANZA'] },
+      { id: 'alertas', label: 'Alertas', roles: ['ADMINISTRADOR', 'EMPLEADO_CONFIANZA', 'EMPLEADO'] },
+    ];
+
+    const canCost = () => state.role !== 'EMPLEADO';
+    const kitDisp = () => Math.min(state.productos[0].most, state.productos[4].most);
+
+    function msg(type, text) {
+      const t = document.getElementById('toast');
+      t.style.display = 'flex';
+      t.style.background = type === 'ok' ? 'var(--ok-bg)' : 'var(--err-bg)';
+      t.style.color = type === 'ok' ? 'var(--ok-tx)' : 'var(--err-tx)';
+      t.innerHTML = `<span>${text}</span><button class="btn" onclick="this.parentElement.style.display='none'">Cerrar</button>`;
+    }
+
+    function render() {
+      document.getElementById('roleSel').value = state.role;
+      document.getElementById('rolePill').textContent = state.role;
+      const pend = state.alertas.filter(a => !a.ok).length;
+
+      document.getElementById('modBar').innerHTML = MODS.map(m => `
+        <button class="mod-btn ${state.mod === m.id ? 'active' : ''} ${m.ext ? 'ext' : ''}" onclick="state.mod='${m.id}'; render();">
+          <span class="sc">${m.sc}</span>
+          <span>${m.label}</span>
+          ${m.id === 'inventario' && pend ? `<span class="pill err">${pend}</span>` : ''}
+          ${m.ext ? '<span class="pill info">Integrable</span>' : ''}
+        </button>
+      `).join('');
+
+      const sb = document.getElementById('sidebar');
+      if (state.mod !== 'inventario') {
+        sb.style.display = 'none';
+      } else {
+        sb.style.display = 'flex';
+        const vis = TABS.filter(t => t.roles.includes(state.role));
+        if (!vis.some(t => t.id === state.tab)) state.tab = 'resumen';
+        sb.innerHTML = vis.map(t => `
+          <button class="side-btn ${state.tab === t.id ? 'active' : ''}" onclick="state.tab='${t.id}'; render();">
+            <span>${t.label}</span>
+            ${t.id === 'alertas' && pend ? `<span class="pill err">${pend}</span>` : ''}
+          </button>
+        `).join('');
+      }
+
+      const c = document.getElementById('content');
+      if (state.mod === 'integracion') {
+        c.innerHTML = `<div class="card"><h3 style="margin-top:0;">Capa de Integración (int_*)</h3><p>Tablas puente activas: <code>int_sucursal</code>, <code>int_usuario</code>, <code>int_cliente</code>, <code>int_venta</code>, <code>int_detalle_venta</code>, <code>int_forma_pago</code>, <code>int_caja_turno</code>.</p><span class="pill ok">0 huérfanos referenciales</span></div>`;
+        return;
+      }
+      if (state.mod !== 'inventario') {
+        const m = MODS.find(x => x.id === state.mod);
+        c.innerHTML = `<div class="card"><h3 style="margin-top:0;">${m.label} (${m.sc}) — Módulo integrable</h3><p>${m.desc}</p><p>Para montarlo en la app React: registra el componente en <code>frontend/src/modulesRegistry.js</code> o importa <code>&lt;InventarioModule embedded /&gt;</code> en su propio frontend.</p><button class="btn primary" onclick="state.mod='inventario'; render();">Ir a Inventario</button></div>`;
+        return;
+      }
+
+      if (state.tab === 'resumen') {
+        const val = state.productos.filter(p => p.usaInv && p.modo !== 'KIT').reduce((a, p) => a + (p.most + p.bod) * p.costo, 0);
+        c.innerHTML = `
+          <div class="kpis">
+            <div class="kpi purple"><div>Valuación Vigente (F7)</div><div class="kpi-val">${canCost() ? '$' + val.toFixed(2) : 'Restringido'}</div></div>
+            <div class="kpi blue"><div>Kits Armables (F2)</div><div class="kpi-val">${kitDisp()}</div></div>
+            <div class="kpi slate"><div>Alertas Pendientes</div><div class="kpi-val" style="color:var(--err-tx);">${pend}</div></div>
+          </div>
+          <div class="card"><h3 style="margin-top:0;">Resumen operativo</h3><p style="color:var(--grey-500); margin-bottom:0;">Use la barra superior (F1–F6) para alternar módulos o las pestañas laterales para probar existencias, lotes PEPS, Kardex y alertas.</p></div>`;
+      } else if (state.tab === 'stock') {
+        c.innerHTML = `
+          <div class="card" style="overflow-x:auto;">
+            <h3 style="margin-top:0;">Existencias Multialmacén</h3>
+            <table>
+              <thead><tr><th>SKU</th><th>Producto</th><th>Modo</th><th>Mostrador</th><th>Bodega</th>${canCost() ? '<th>Costo</th>' : ''}<th>Venta</th></tr></thead>
+              <tbody>
+                ${state.productos.map(p => `<tr><td><code>${p.sku}</code></td><td>${p.desc}</td><td>${p.modo}</td><td>${p.modo === 'KIT' ? kitDisp() + ' (F2)' : (p.usaInv ? p.most : 'N/A')}</td><td>${p.modo === 'KIT' || !p.usaInv ? '—' : p.bod}</td>${canCost() ? `<td>$${p.costo.toFixed(2)}</td>` : ''}<td>$${p.venta.toFixed(2)}</td></tr>`).join('')}
+              </tbody>
+            </table>
+          </div>
+          <div class="card" style="display:flex; flex-wrap:wrap; gap:10px; align-items:center;">
+            <strong>Simular venta PEPS (MI-CU8):</strong>
+            <select id="vp">${state.productos.filter(p => p.usaInv).map(p => `<option value="${p.id}">${p.sku} · ${p.desc}</option>`).join('')}</select>
+            <input id="vc" type="number" value="2" min="1" style="width:80px;" />
+            <button class="btn primary" onclick="vender()">Descontar stock</button>
+          </div>`;
+      } else if (state.tab === 'lotes') {
+        c.innerHTML = `<div class="card" style="overflow-x:auto;"><h3 style="margin-top:0;">Lotes PEPS</h3><table><thead><tr><th>Lote</th><th>Producto</th><th>Caducidad</th><th>Restante</th><th>Estatus</th></tr></thead><tbody>${state.lotes.map(l => `<tr><td><code>${l.lote}</code></td><td>${l.prod}</td><td>${l.cad}</td><td>${l.cant}</td><td><span class="pill ${l.est === 'CADUCADO' ? 'err' : l.est === 'POR_VENCER' ? 'warn' : 'ok'}">${l.est}</span></td></tr>`).join('')}</tbody></table></div>`;
+      } else if (state.tab === 'kardex') {
+        c.innerHTML = `<div class="card" style="overflow-x:auto;"><h3 style="margin-top:0;">Kardex Inmutable</h3><table><thead><tr><th>Fecha</th><th>Tipo</th><th>SKU</th><th>Cant.</th><th>Saldo</th><th>Motivo</th></tr></thead><tbody>${state.kardex.map(k => `<tr><td>${k.fecha}</td><td>${k.tipo}</td><td><code>${k.sku}</code></td><td>${k.cant}</td><td>${k.saldo}</td><td>${k.motivo}</td></tr>`).join('')}</tbody></table></div>`;
+      } else if (state.tab === 'alertas') {
+        c.innerHTML = `<div class="card"><h3 style="margin-top:0;">Alertas (MI-CU9)</h3>${state.alertas.map(a => `<div style="display:flex; justify-content:space-between; padding:8px 0; border-bottom:1px solid var(--grey-200);"><span><strong>${a.tipo}:</strong> ${a.msg}</span>${a.ok ? '<span class="pill ok">Atendida</span>' : `<button class="btn" onclick="state.alertas.find(x=>x.id===${a.id}).ok=true; render();">Atender</button>`}</div>`).join('')}</div>`;
+      }
+    }
+
+    function vender() {
+      const p = state.productos.find(x => x.id === Number(document.getElementById('vp').value));
+      const c = Number(document.getElementById('vc').value);
+      if (p.modo === 'KIT') {
+        if (c > kitDisp()) return msg('err', 'msj3: Stock armable insuficiente.');
+        state.productos[0].most -= c; state.productos[4].most -= c;
+        state.kardex.unshift({ fecha: 'Ahora', tipo: 'SALIDA_VENTA', sku: p.sku, cant: '-' + c, saldo: (kitDisp()+c) + ' → ' + kitDisp(), motivo: 'Kit PEPS (MI-CU33)' });
+      } else {
+        if (c > p.most) return msg('err', 'msj3: Stock insuficiente en Mostrador.');
+        const ant = p.most; p.most -= c;
+        state.kardex.unshift({ fecha: 'Ahora', tipo: 'SALIDA_VENTA', sku: p.sku, cant: '-' + c, saldo: ant + ' → ' + p.most, motivo: 'Descuento PEPS (MI-CU8)' });
+      }
+      msg('ok', `Descuento aplicado en ${p.sku}.`);
+      render();
+    }
+
+    document.getElementById('roleSel').addEventListener('change', (e) => { state.role = e.target.value; render(); });
+    render();
+  </script>
+</body>
+</html>

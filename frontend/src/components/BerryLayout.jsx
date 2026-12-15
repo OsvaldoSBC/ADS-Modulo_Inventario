@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import {
   IconLayoutDashboard,
   IconPackages,
@@ -18,6 +18,9 @@ import {
 import { useAuth } from '../context/AuthContext.jsx';
 
 export default function BerryLayout({
+  modules = [],
+  activeModule = 'inventario',
+  onSelectModule,
   activeTab,
   onSelectTab,
   pageTitle,
@@ -33,6 +36,23 @@ export default function BerryLayout({
   const [sidebarOpen, setSidebarOpen] = useState(true);
   const [notifOpen, setNotifOpen] = useState(false);
   const [profileOpen, setProfileOpen] = useState(false);
+
+  const isInventario = activeModule === 'inventario';
+  const currentMod = modules.find((m) => m.id === activeModule);
+
+  useEffect(() => {
+    function handleKeyDown(e) {
+      const tag = (e.target?.tagName || '').toLowerCase();
+      if (tag === 'input' || tag === 'textarea' || tag === 'select') return;
+      const match = modules.find((m) => m.shortcut === e.key);
+      if (match && onSelectModule) {
+        e.preventDefault();
+        onSelectModule(match.id);
+      }
+    }
+    window.addEventListener('keydown', handleKeyDown);
+    return () => window.removeEventListener('keydown', handleKeyDown);
+  }, [modules, onSelectModule]);
 
   const groups = [
     {
@@ -58,7 +78,7 @@ export default function BerryLayout({
     },
     {
       title: 'Sistema',
-      items: [{ id: 'integracion', label: 'Integración (int_*)', icon: IconPlugConnected, show: true }],
+      items: [{ id: 'integracion', label: 'Integración (int_*)', icon: IconPlugConnected, show: true, isModule: true }],
     },
   ];
 
@@ -77,18 +97,20 @@ export default function BerryLayout({
             <div className="brand-logo">A</div>
             <div>
               <div className="brand-name">Abarrotec</div>
-              <div className="brand-tag">Módulo de Inventario</div>
+              <div className="brand-tag">Punto de Venta · Multiempresa</div>
             </div>
           </div>
 
-          <button
-            type="button"
-            className="berry-icon-btn"
-            onClick={() => setSidebarOpen((v) => !v)}
-            aria-label="Alternar menú"
-          >
-            <IconMenu2 size={20} />
-          </button>
+          {isInventario && (
+            <button
+              type="button"
+              className="berry-icon-btn"
+              onClick={() => setSidebarOpen((v) => !v)}
+              aria-label="Alternar menú"
+            >
+              <IconMenu2 size={20} />
+            </button>
+          )}
 
           <div className="topbar-search">
             <IconSearch size={17} style={{ color: 'var(--grey-500)', flexShrink: 0 }} />
@@ -98,8 +120,9 @@ export default function BerryLayout({
               value={searchQuery}
               onChange={(e) => {
                 onSearchChange(e.target.value);
-                if (activeTab !== 'stock' && e.target.value.trim()) {
-                  onSelectTab('stock');
+                if (e.target.value.trim()) {
+                  if (!isInventario && onSelectModule) onSelectModule('inventario');
+                  if (activeTab !== 'stock') onSelectTab('stock');
                 }
               }}
             />
@@ -141,6 +164,7 @@ export default function BerryLayout({
                     className="btn btn-soft btn-sm"
                     onClick={() => {
                       setNotifOpen(false);
+                      onSelectModule?.('inventario');
                       onSelectTab('alertas');
                     }}
                   >
@@ -156,6 +180,7 @@ export default function BerryLayout({
                       style={{ flexDirection: 'column', alignItems: 'flex-start', gap: 3 }}
                       onClick={() => {
                         setNotifOpen(false);
+                        onSelectModule?.('inventario');
                         onSelectTab('alertas');
                       }}
                     >
@@ -208,44 +233,87 @@ export default function BerryLayout({
         </div>
       </header>
 
-      <div className="berry-body">
-        <aside className={`berry-sidebar ${sidebarOpen ? '' : 'collapsed'}`}>
-          {groups.map((grp) => {
-            const visible = grp.items.filter((it) => it.show);
-            if (!visible.length) return null;
-            return (
-              <div key={grp.title} className="nav-group">
-                <div className="nav-group-title">{grp.title}</div>
-                {visible.map((it) => {
-                  const Icon = it.icon;
-                  return (
-                    <button
-                      key={it.id}
-                      type="button"
-                      className={`nav-btn ${activeTab === it.id ? 'active' : ''}`}
-                      onClick={() => onSelectTab(it.id)}
-                    >
-                      <span className="nav-btn-left">
-                        <Icon size={18} stroke={1.8} />
-                        <span>{it.label}</span>
-                      </span>
-                      {it.badge > 0 && <span className="nav-pill">{it.badge}</span>}
-                    </button>
-                  );
-                })}
-              </div>
-            );
-          })}
-
-          <div className="sidebar-info-card">
-            <div className="sidebar-info-title">Capa int_* activa</div>
-            <div className="sidebar-info-text">
-              Este módulo solo consulta datos externos mediante las vistas/tablas <code>int_*</code>.
-            </div>
+      {/* Fila superior de módulos estilo Eleventa */}
+      <nav className="eleventa-module-bar" aria-label="Módulos del sistema">
+        <div className="module-bar-inner">
+          <div className="module-tabs-strip">
+            {modules.map((mod) => {
+              const ModIcon = mod.icon;
+              const active = activeModule === mod.id;
+              const isExternalUnmounted = mod.status !== 'activo' && !mod.component;
+              return (
+                <button
+                  key={mod.id}
+                  type="button"
+                  className={`module-tab-btn ${active ? 'active' : ''} ${isExternalUnmounted ? 'external' : ''}`}
+                  onClick={() => onSelectModule?.(mod.id)}
+                  title={`${mod.shortcut} · ${mod.subtitle}`}
+                >
+                  <span className="module-shortcut">{mod.shortcut}</span>
+                  <ModIcon size={17} stroke={1.9} />
+                  <span>{mod.label}</span>
+                  {mod.id === 'inventario' && alertasPendientes > 0 && (
+                    <span className="module-alert-dot">{alertasPendientes}</span>
+                  )}
+                  {isExternalUnmounted && <span className="module-slot-tag">Integrable</span>}
+                </button>
+              );
+            })}
           </div>
-        </aside>
+          <div className="module-bar-meta">
+            <span>Módulo activo:</span>
+            <strong>{currentMod?.label || 'Inventario'}</strong>
+          </div>
+        </div>
+      </nav>
 
-        <main className="berry-workspace">
+      <div className="berry-body">
+        {isInventario && (
+          <aside className={`berry-sidebar ${sidebarOpen ? '' : 'collapsed'}`}>
+            {groups.map((grp) => {
+              const visible = grp.items.filter((it) => it.show);
+              if (!visible.length) return null;
+              return (
+                <div key={grp.title} className="nav-group">
+                  <div className="nav-group-title">{grp.title}</div>
+                  {visible.map((it) => {
+                    const Icon = it.icon;
+                    const isActive = it.isModule ? activeModule === it.id : activeTab === it.id;
+                    return (
+                      <button
+                        key={it.id}
+                        type="button"
+                        className={`nav-btn ${isActive ? 'active' : ''}`}
+                        onClick={() => {
+                          if (it.isModule) {
+                            onSelectModule?.(it.id);
+                          } else {
+                            onSelectTab(it.id);
+                          }
+                        }}
+                      >
+                        <span className="nav-btn-left">
+                          <Icon size={18} stroke={1.8} />
+                          <span>{it.label}</span>
+                        </span>
+                        {it.badge > 0 && <span className="nav-pill">{it.badge}</span>}
+                      </button>
+                    );
+                  })}
+                </div>
+              );
+            })}
+
+            <div className="sidebar-info-card">
+              <div className="sidebar-info-title">Arquitectura integrable</div>
+              <div className="sidebar-info-text">
+                Cambie de módulo desde la barra superior o acople componentes externos en <code>modulesRegistry.js</code>.
+              </div>
+            </div>
+          </aside>
+        )}
+
+        <main className={`berry-workspace ${!isInventario ? 'full-width' : ''}`}>
           <div className="workspace-inner">
             <div className="page-header-bar">
               <div>
@@ -253,9 +321,15 @@ export default function BerryLayout({
                 <div className="page-header-sub">{pageSub}</div>
               </div>
               <div className="breadcrumb-pill">
-                <span>Inventario</span>
+                <span>Abarrotec</span>
                 <IconChevronRight size={14} />
-                <strong style={{ color: 'var(--purple-dark)' }}>{pageTitle}</strong>
+                <span>{currentMod?.label || 'Inventario'}</span>
+                {isInventario && (
+                  <>
+                    <IconChevronRight size={14} />
+                    <strong style={{ color: 'var(--purple-dark)' }}>{pageTitle}</strong>
+                  </>
+                )}
               </div>
             </div>
 

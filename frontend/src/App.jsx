@@ -1,34 +1,18 @@
-import React, { useEffect, useState } from 'react';
+import React, { useCallback, useEffect, useState } from 'react';
 import { api } from './api.js';
 import { useAuth } from './context/AuthContext.jsx';
 import LoginPage from './components/LoginPage.jsx';
 import BerryLayout from './components/BerryLayout.jsx';
 import ToastBanner from './components/ToastBanner.jsx';
 
-import DashboardPage from './pages/DashboardPage.jsx';
-import InventarioStockPage from './pages/InventarioStockPage.jsx';
-import InventarioAjustesPage from './pages/InventarioAjustesPage.jsx';
-import InventarioLotesPage from './pages/InventarioLotesPage.jsx';
-import InventarioTraspasosPage from './pages/InventarioTraspasosPage.jsx';
-import InventarioValuadoPage from './pages/InventarioValuadoPage.jsx';
-import InventarioKardexPage from './pages/InventarioKardexPage.jsx';
-import InventarioAlertasPage from './pages/InventarioAlertasPage.jsx';
+import { POS_MODULES } from './modulesRegistry.js';
+import InventarioModule, { INVENTARIO_TABS_META } from './InventarioModule.jsx';
 import IntegracionPage from './pages/IntegracionPage.jsx';
-
-const META = {
-  resumen: ['Resumen de Inventario', 'Panel operativo multialmacén con valuación vigente F7 y alertas'],
-  stock: ['Existencias y Entradas', 'Consulta por almacén, entradas (MI-CU1), bajos (MI-CU3) y descuento PEPS (MI-CU8)'],
-  ajustes: ['Ajustes y Conteo Físico', 'Correcciones manuales, mermas y conteo físico auditado (MI-CU2)'],
-  lotes: ['Lotes y Caducidades', 'Control PEPS por fecha de vencimiento (MI-RN3, MI-RN5, MI-RN7)'],
-  traspasos: ['Traspasos entre Almacenes', 'Traslados atómicos con Kardex dual (MI-CU7)'],
-  valuado: ['Reporte Valuado de Inventario', 'Valor monetario vigente excluyendo lotes caducados (MI-CU4)'],
-  kardex: ['Movimientos y Kardex', 'Bitácora inmutable por producto (MI-CU6) y reporte operativo (MI-CU5)'],
-  alertas: ['Monitor de Alertas', 'Stock mínimo y lotes próximos a caducar o vencidos (MI-CU9)'],
-  integracion: ['Capa de Integración (int_*)', 'Datos externos desacoplados y verificación referencial sin FKs'],
-};
+import ModuleSlotPage from './pages/ModuleSlotPage.jsx';
 
 export default function App() {
-  const { user, loading, can } = useAuth();
+  const { user, loading } = useAuth();
+  const [activeModule, setActiveModule] = useState('inventario');
   const [tab, setTab] = useState('resumen');
   const [searchQuery, setSearchQuery] = useState('');
   const [globalError, setGlobalError] = useState('');
@@ -50,7 +34,7 @@ export default function App() {
   const [alertas, setAlertas] = useState([]);
   const [usuarios, setUsuarios] = useState([]);
 
-  async function cargarBase() {
+  const cargarBase = useCallback(async () => {
     if (!user) return;
     try {
       setGlobalError('');
@@ -75,14 +59,15 @@ export default function App() {
     } catch (err) {
       setGlobalError(err.message);
     }
-  }
+  }, [user]);
 
   useEffect(() => {
     if (user) {
+      setActiveModule('inventario');
       setTab('resumen');
       cargarBase();
     }
-  }, [user]);
+  }, [user, cargarBase]);
 
   if (loading) {
     return (
@@ -96,15 +81,43 @@ export default function App() {
     return <LoginPage />;
   }
 
-  const [title, sub] = META[tab] || META.resumen;
+  const currentMod = POS_MODULES.find((m) => m.id === activeModule) || POS_MODULES[2];
+  const [invTitle, invSub] = INVENTARIO_TABS_META[tab] || INVENTARIO_TABS_META.resumen;
+  const pageTitle = activeModule === 'inventario' ? invTitle : `${currentMod.label} (${currentMod.code})`;
+  const pageSub = activeModule === 'inventario' ? invSub : currentMod.subtitle;
   const alertasPendientesList = alertas.filter((a) => !a.atendida);
+
+  function renderActiveModule() {
+    if (activeModule === 'inventario') {
+      return (
+        <InventarioModule
+          activeTab={tab}
+          onSelectTab={setTab}
+          searchQuery={searchQuery}
+          sharedState={{ resumen, catalogos, productos, almacenes, lotes, alertas, usuarios }}
+          onReloadBase={cargarBase}
+        />
+      );
+    }
+    if (activeModule === 'integracion') {
+      return <IntegracionPage />;
+    }
+    if (currentMod.component && typeof currentMod.component === 'function') {
+      const ExternalComponent = currentMod.component;
+      return <ExternalComponent user={user} onSelectModule={setActiveModule} />;
+    }
+    return <ModuleSlotPage moduleDef={currentMod} onSelectModule={setActiveModule} />;
+  }
 
   return (
     <BerryLayout
+      modules={POS_MODULES}
+      activeModule={activeModule}
+      onSelectModule={setActiveModule}
       activeTab={tab}
       onSelectTab={setTab}
-      pageTitle={title}
-      pageSub={sub}
+      pageTitle={pageTitle}
+      pageSub={pageSub}
       searchQuery={searchQuery}
       onSearchChange={setSearchQuery}
       alertasPendientes={resumen.alertas_pendientes}
@@ -112,57 +125,7 @@ export default function App() {
       health={health}
     >
       {globalError && <ToastBanner toast={{ type: 'err', message: globalError }} onClose={() => setGlobalError('')} />}
-
-      {tab === 'resumen' && (
-        <DashboardPage resumen={resumen} alertas={alertasPendientesList} onNavigate={setTab} />
-      )}
-      {tab === 'stock' && (
-        <InventarioStockPage
-          productos={productos}
-          almacenes={almacenes}
-          catalogos={catalogos}
-          searchQuery={searchQuery}
-          onChanged={cargarBase}
-        />
-      )}
-      {tab === 'ajustes' && can('ADMINISTRADOR') && (
-        <InventarioAjustesPage
-          productos={productos}
-          almacenes={almacenes}
-          lotes={lotes}
-          onChanged={cargarBase}
-        />
-      )}
-      {tab === 'lotes' && (
-        <InventarioLotesPage
-          lotes={lotes}
-          productos={productos}
-          almacenes={almacenes}
-          onChanged={cargarBase}
-        />
-      )}
-      {tab === 'traspasos' && can('ADMINISTRADOR') && (
-        <InventarioTraspasosPage
-          productos={productos}
-          almacenes={almacenes}
-          onChanged={cargarBase}
-        />
-      )}
-      {tab === 'valuado' && can('ADMINISTRADOR', 'EMPLEADO_CONFIANZA') && (
-        <InventarioValuadoPage almacenes={almacenes} catalogos={catalogos} />
-      )}
-      {tab === 'kardex' && can('ADMINISTRADOR', 'EMPLEADO_CONFIANZA') && (
-        <InventarioKardexPage
-          productos={productos}
-          almacenes={almacenes}
-          catalogos={catalogos}
-          usuarios={usuarios}
-        />
-      )}
-      {tab === 'alertas' && (
-        <InventarioAlertasPage almacenes={almacenes} onChanged={cargarBase} />
-      )}
-      {tab === 'integracion' && <IntegracionPage />}
+      {renderActiveModule()}
     </BerryLayout>
   );
 }
