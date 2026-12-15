@@ -65,8 +65,8 @@ Para desarrollo local usar `npm run dev` (`http://localhost:5173`).
 | Usuario | Contraseña | Rol |
 |---|---|---|
 | `admin` | `admin123` (PIN `1234`) | `ADMINISTRADOR` |
-| `ana` | `ana123` | `EMPLEADO_CONFIANZA` |
-| `carlos` | `carlos123` | `EMPLEADO` |
+| `confianza` | `confianza123` | `EMPLEADO_CONFIANZA` |
+| `empleado` | `empleado123` | `EMPLEADO` |
 
 ## Integración y API
 - **Interfaz gráfica:** barra superior (`F3` Producto / `F4` Inventario) configurable en `frontend/src/modulesRegistry.js`, modo Claro/Oscuro y componente embebible `<InventarioModule embedded />` en `frontend/src/InventarioModule.jsx`.
