@@ -27,7 +27,7 @@ docker-compose.yml
 ```
 
 ## Requisitos
-- Node.js 20+
+- Node.js 22+
 - MySQL 8 (o Docker)
 
 ## Despliegue local
