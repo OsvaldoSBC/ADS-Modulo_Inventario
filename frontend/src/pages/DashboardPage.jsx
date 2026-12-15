@@ -29,7 +29,7 @@ export default function DashboardPage({ resumen, alertas, onNavigate }) {
                 {esEmpleado ? <IconPackages size={24} /> : <IconCurrencyDollar size={24} />}
               </div>
               <span className="badge" style={{ background: 'rgba(255,255,255,0.18)', color: '#fff' }}>
-                {esEmpleado ? 'Operación' : 'Fórmula F7'}
+                {esEmpleado ? 'Operación' : 'Valor vigente'}
               </span>
             </div>
             <div className="hero-value">
@@ -156,7 +156,7 @@ export default function DashboardPage({ resumen, alertas, onNavigate }) {
         <section className="main-card">
           <div className="main-card-header">
             <div>
-              <h2>Alertas recientes (MI-CU9)</h2>
+              <h2>Alertas recientes</h2>
               <div className="main-card-sub">Stock mínimo y caducidades &lt; 30 días</div>
             </div>
             <button type="button" className="btn btn-soft btn-sm" onClick={() => onNavigate('alertas')}>

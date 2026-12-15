@@ -3,155 +3,163 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Abarrotec · Vista Rápida (Módulo de Inventario)</title>
+  <title>Abarrotec · Vista Rápida (Claro / Oscuro)</title>
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 36 36'%3E%3Crect width='36' height='36' rx='10' fill='%235e35b1'/%3E%3Ctext x='50%25' y='54%25' text-anchor='middle' dominant-baseline='middle' fill='white' font-family='Arial' font-weight='bold' font-size='20'%3EA%3C/text%3E%3C/svg%3E" />
   <style>
-    :root {
-      --paper: #ffffff; --canvas: #eef2f6; --grey-50: #f8fafc; --grey-200: #e3e8ef;
-      --grey-500: #697586; --grey-700: #364152; --grey-900: #121926;
-      --purple-light: #ede7f6; --purple-dark: #5e35b1;
-      --blue-light: #e3f2fd; --blue-dark: #1e88e5; --blue-800: #1565c0;
-      --ok-bg: #dcfce7; --ok-tx: #166534;
-      --warn-bg: #fef3c7; --warn-tx: #92400e;
-      --err-bg: #ffe4e6; --err-tx: #be123c;
+    .app-shell.theme-light {
+      --bg-canvas: #eef2f6; --bg-surface: #ffffff; --bg-soft: #f8fafc; --border: #e2e8f0;
+      --tx-main: #1e293b; --tx-muted: #64748b; --accent: #5e35b1; --accent-soft: #ede7f6;
+      --ok-bg: #dcfce7; --ok-tx: #166534; --warn-bg: #fef3c7; --warn-tx: #92400e; --err-bg: #fee2e2; --err-tx: #991b1b;
+    }
+    .app-shell.theme-dark {
+      --bg-canvas: #0f141d; --bg-surface: #171e2b; --bg-soft: #1e2738; --border: #2a3548;
+      --tx-main: #f1f5f9; --tx-muted: #94a3b8; --accent: #7c5dfa; --accent-soft: rgba(124, 93, 250, 0.18);
+      --ok-bg: rgba(34, 197, 94, 0.18); --ok-tx: #4ade80; --warn-bg: rgba(245, 158, 11, 0.18); --warn-tx: #fbbf24; --err-bg: rgba(239, 68, 68, 0.18); --err-tx: #f87171;
     }
     * { box-sizing: border-box; }
-    body { margin: 0; font-family: 'Segoe UI', Roboto, Arial, sans-serif; background: var(--canvas); color: var(--grey-700); font-size: 14px; }
-    header { background: var(--paper); border-bottom: 1px solid var(--grey-200); padding: 12px 20px; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; }
+    body { margin: 0; font-family: 'Segoe UI', Roboto, Arial, sans-serif; font-size: 13.5px; }
+    .app-shell { background: var(--bg-canvas); color: var(--tx-main); min-height: 100vh; display: flex; flex-direction: column; transition: background .2s, color .2s; }
+    header { background: var(--bg-surface); border-bottom: 1px solid var(--border); padding: 10px 20px; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; position: sticky; top: 0; z-index: 30; }
     .brand { display: flex; align-items: center; gap: 10px; }
-    .logo { width: 36px; height: 36px; border-radius: 10px; background: linear-gradient(135deg, var(--purple-dark), var(--blue-dark)); color: #fff; font-weight: 700; display: grid; place-items: center; font-size: 17px; }
-    .mod-bar { background: var(--paper); border-bottom: 1px solid var(--grey-200); padding: 8px 20px; display: flex; align-items: center; gap: 8px; overflow-x: auto; position: sticky; top: 0; z-index: 20; }
-    .mod-btn { display: inline-flex; align-items: center; gap: 8px; padding: 7px 12px; border-radius: 8px; border: 1px solid var(--grey-200); background: var(--grey-50); color: var(--grey-700); font-weight: 600; font-size: 13px; cursor: pointer; white-space: nowrap; }
-    .mod-btn.ext { border-style: dashed; }
-    .mod-btn.active { background: linear-gradient(135deg, var(--purple-dark), var(--blue-dark)); color: #fff; border-color: transparent; }
-    .sc { font-size: 11px; padding: 1px 6px; border-radius: 5px; background: var(--grey-200); color: var(--grey-700); }
-    .mod-btn.active .sc { background: rgba(255,255,255,.22); color: #fff; }
-    .pill { font-size: 11px; padding: 2px 7px; border-radius: 999px; font-weight: 700; }
-    .pill.err { background: var(--err-bg); color: var(--err-tx); }
+    .logo { width: 32px; height: 32px; border-radius: 8px; background: var(--accent); color: #fff; font-weight: 700; display: grid; place-items: center; }
+    .controls { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+    input, select { background: var(--bg-soft); border: 1px solid var(--border); color: var(--tx-main); border-radius: 8px; padding: 6px 10px; font-size: 12.5px; }
+    .btn { background: var(--bg-soft); border: 1px solid var(--border); color: var(--tx-main); border-radius: 8px; padding: 6px 11px; font-size: 12.5px; font-weight: 600; cursor: pointer; display: inline-flex; align-items: center; gap: 6px; }
+    .btn.primary { background: var(--accent); border-color: var(--accent); color: #fff; }
+    .mod-bar { background: var(--bg-surface); border-bottom: 1px solid var(--border); padding: 8px 20px; display: flex; align-items: center; justify-content: space-between; gap: 10px; overflow-x: auto; }
+    .mod-strip { display: flex; align-items: center; gap: 8px; }
+    .mod-btn { background: var(--bg-soft); border: 1px solid var(--border); color: var(--tx-main); padding: 6px 13px; border-radius: 8px; font-size: 12.5px; font-weight: 600; cursor: pointer; display: inline-flex; align-items: center; gap: 8px; white-space: nowrap; }
+    .mod-btn.active { background: var(--accent); border-color: var(--accent); color: #fff; }
+    .sc { font-family: Consolas, monospace; font-size: 11px; padding: 1px 6px; border-radius: 4px; background: var(--bg-surface); border: 1px solid var(--border); color: var(--tx-muted); }
+    .mod-btn.active .sc { background: rgba(0,0,0,.22); border-color: transparent; color: #fff; }
+    .pill { font-size: 11px; font-weight: 700; padding: 2px 8px; border-radius: 999px; }
     .pill.ok { background: var(--ok-bg); color: var(--ok-tx); }
     .pill.warn { background: var(--warn-bg); color: var(--warn-tx); }
-    .pill.info { background: var(--blue-light); color: var(--blue-800); }
-    .shell { max-width: 1280px; margin: 18px auto; padding: 0 16px; display: flex; gap: 16px; align-items: flex-start; }
-    .sidebar { width: 230px; flex-shrink: 0; background: var(--paper); border: 1px solid var(--grey-200); border-radius: 12px; padding: 10px; display: flex; flex-direction: column; gap: 4px; }
-    .side-btn { border: none; background: transparent; padding: 9px 12px; border-radius: 8px; text-align: left; font-size: 13px; font-weight: 500; color: var(--grey-700); cursor: pointer; display: flex; justify-content: space-between; align-items: center; }
-    .side-btn:hover, .side-btn.active { background: var(--purple-light); color: var(--purple-dark); font-weight: 600; }
+    .pill.err { background: var(--err-bg); color: var(--err-tx); }
+    .shell { max-width: 1140px; width: 100%; margin: 18px auto; padding: 0 16px; display: flex; gap: 16px; align-items: flex-start; }
+    .sidebar { width: 210px; flex-shrink: 0; background: var(--bg-surface); border: 1px solid var(--border); border-radius: 12px; padding: 8px; display: flex; flex-direction: column; gap: 4px; }
+    .side-btn { border: none; background: transparent; color: var(--tx-muted); padding: 8px 11px; border-radius: 8px; text-align: left; font-size: 12.5px; font-weight: 500; cursor: pointer; display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+    .side-btn:hover { background: var(--bg-soft); color: var(--tx-main); }
+    .side-btn.active { background: var(--accent-soft); color: var(--accent); font-weight: 600; }
+    .side-left { display: flex; align-items: center; gap: 8px; }
     .main { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 14px; }
-    .card { background: var(--paper); border: 1px solid var(--grey-200); border-radius: 12px; padding: 16px; }
-    .kpis { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 14px; }
-    .kpi { border-radius: 12px; padding: 16px; color: #fff; }
-    .kpi.purple { background: linear-gradient(135deg, #5e35b1, #4527a0); }
-    .kpi.blue { background: linear-gradient(135deg, #1e88e5, #1565c0); }
-    .kpi.slate { background: var(--paper); color: var(--grey-900); border: 1px solid var(--grey-200); }
-    .kpi-val { font-size: 24px; font-weight: 700; margin: 6px 0 2px; }
+    .card { background: var(--bg-surface); border: 1px solid var(--border); border-radius: 12px; padding: 16px; }
+    .kpis { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 12px; }
+    .kpi-lbl { font-size: 12px; color: var(--tx-muted); }
+    .kpi-val { font-size: 24px; font-weight: 700; margin-top: 4px; }
     table { width: 100%; border-collapse: collapse; font-size: 12.5px; }
-    th, td { padding: 8px 10px; border-bottom: 1px solid var(--grey-200); text-align: left; }
-    th { color: var(--grey-500); font-weight: 600; background: var(--grey-50); }
-    code { font-family: Consolas, monospace; background: var(--grey-50); padding: 2px 5px; border-radius: 4px; color: var(--purple-dark); }
-    .btn { border: 1px solid var(--grey-200); background: var(--paper); color: var(--grey-900); padding: 7px 12px; border-radius: 8px; font-weight: 600; font-size: 12.5px; cursor: pointer; }
-    .btn.primary { background: var(--purple-dark); color: #fff; border-color: transparent; }
-    input, select { padding: 7px 10px; border-radius: 8px; border: 1px solid var(--grey-200); font-size: 12.5px; }
-    .toast { padding: 10px 14px; border-radius: 8px; font-size: 12.5px; font-weight: 600; display: none; justify-content: space-between; align-items: center; }
-    @media (max-width: 820px) { .shell { flex-direction: column; } .sidebar { width: 100%; flex-direction: row; overflow-x: auto; } }
+    th, td { padding: 8px 10px; border-bottom: 1px solid var(--border); text-align: left; }
+    th { color: var(--tx-muted); font-weight: 600; }
+    .toast { padding: 10px 14px; border-radius: 8px; border: 1px solid var(--border); font-size: 12.5px; font-weight: 600; display: none; justify-content: space-between; align-items: center; }
+    @media (max-width: 780px) { .shell { flex-direction: column; } .sidebar { width: 100%; flex-direction: row; overflow-x: auto; } }
   </style>
 </head>
 <body>
-  <header>
-    <div class="brand">
-      <div class="logo">A</div>
-      <div>
-        <div style="font-weight:700; color:var(--grey-900); font-size:16px;">Abarrotec · POS</div>
-        <div style="font-size:11.5px; color:var(--grey-500);">Vista rápida HTML (offline · sin servidor)</div>
+  <div id="shell" class="app-shell theme-light">
+    <header>
+      <div class="brand">
+        <div class="logo">A</div>
+        <div>
+          <div style="font-weight:700; font-size:14px;">Abarrotec</div>
+          <div style="font-size:11.5px; color:var(--tx-muted);">Punto de Venta</div>
+        </div>
       </div>
-    </div>
-    <div style="display:flex; align-items:center; gap:8px;">
-      <label style="font-size:12px;">Rol:
+
+      <input id="searchInput" type="text" placeholder="Buscar producto o código..." style="width:260px; max-width:100%;" />
+
+      <div class="controls">
+        <button id="themeBtn" type="button" class="btn"></button>
         <select id="roleSel">
-          <option value="ADMINISTRADOR">ADMINISTRADOR</option>
-          <option value="EMPLEADO_CONFIANZA">EMPLEADO_CONFIANZA</option>
-          <option value="EMPLEADO">EMPLEADO</option>
+          <option value="ADMIN">Administrador</option>
+          <option value="ENCARGADO">Encargado</option>
+          <option value="EMPLEADO">Empleado</option>
         </select>
-      </label>
-      <span id="rolePill" class="pill info"></span>
+      </div>
+    </header>
+
+    <nav class="mod-bar" aria-label="Módulos">
+      <div id="modStrip" class="mod-strip"></div>
+      <div style="font-size:12px; color:var(--tx-muted);">Atajos: <strong style="color:var(--tx-main);">F3 / F4</strong></div>
+    </nav>
+
+    <div class="shell">
+      <aside id="sidebar" class="sidebar"></aside>
+      <main class="main">
+        <div id="toast" class="toast"></div>
+        <div id="workspace" class="main"></div>
+      </main>
     </div>
-  </header>
-
-  <nav id="modBar" class="mod-bar" aria-label="Módulos del sistema"></nav>
-
-  <div class="shell">
-    <aside id="sidebar" class="sidebar"></aside>
-    <main class="main">
-      <div id="toast" class="toast"></div>
-      <div id="content" class="main" style="margin:0;"></div>
-    </main>
   </div>
 
   <script>
     const state = {
-      role: 'ADMINISTRADOR',
+      theme: 'light',
+      role: 'ADMIN',
       mod: 'inventario',
       tab: 'resumen',
+      search: '',
+      almacen: 'TODOS',
       productos: [
-        { id: 1, sku: 'LEC-001', desc: 'Leche Entera 1L', modo: 'PIEZA', usaInv: true, costo: 19.50, venta: 25.00, min: 12, most: 18, bod: 10 },
-        { id: 2, sku: 'ARR-001', desc: 'Arroz Súper Extra Kg', modo: 'GRANEL', usaInv: true, costo: 24.00, venta: 32.00, min: 15, most: 12, bod: 20 },
-        { id: 3, sku: 'ACE-001', desc: 'Aceite Vegetal 900ml', modo: 'PIEZA', usaInv: true, costo: 34.00, venta: 44.50, min: 10, most: 6, bod: 12 },
-        { id: 4, sku: 'KIT-DES-01', desc: 'Paquete Desayuno (Leche + Pan)', modo: 'KIT', usaInv: true, costo: 52.00, venta: 68.00, min: 0, most: 0, bod: 0 },
-        { id: 5, sku: 'PAN-001', desc: 'Pan Blanco Grande', modo: 'PIEZA', usaInv: true, costo: 32.50, venta: 42.00, min: 8, most: 9, bod: 4 },
-        { id: 6, sku: 'SRV-REC-01', desc: 'Recarga Telefónica $50', modo: 'SERVICIO', usaInv: false, costo: 48.00, venta: 50.00, min: 0, most: 0, bod: 0 },
+        { id: 1, sku: 'LEC-001', nombre: 'Leche Entera 1L', modo: 'Pieza', mostrador: 18, bodega: 10, min: 12, costo: 19.50 },
+        { id: 2, sku: 'ARR-001', nombre: 'Arroz Súper Extra 1kg', modo: 'Granel', mostrador: 12, bodega: 20, min: 15, costo: 24.00 },
+        { id: 3, sku: 'ACE-001', nombre: 'Aceite Vegetal 900ml', modo: 'Pieza', mostrador: 6, bodega: 12, min: 10, costo: 34.00 },
+        { id: 4, sku: 'PAN-001', nombre: 'Pan Blanco Grande', modo: 'Pieza', mostrador: 9, bodega: 4, min: 8, costo: 32.50 },
+        { id: 5, sku: 'KIT-DES-01', nombre: 'Paquete Desayuno', modo: 'Kit', mostrador: 9, bodega: 0, min: 0, costo: 52.00 },
       ],
       lotes: [
-        { lote: 'LOT-LEC-2026A', prod: 'Leche Entera 1L', alm: 'Mostrador', cad: '2026-12-28', cant: 6, est: 'POR_VENCER' },
-        { lote: 'LOT-LEC-2027B', prod: 'Leche Entera 1L', alm: 'Mostrador', cad: '2027-02-15', cant: 12, est: 'VIGENTE' },
-        { lote: 'LOT-PAN-EXP', prod: 'Pan Blanco Grande', alm: 'Mostrador', cad: '2026-12-01', cant: 4, est: 'CADUCADO' },
+        { lote: 'L-26A', producto: 'Leche Entera 1L', caducidad: '2026-12-28', cant: 6, estado: 'Por vencer' },
+        { lote: 'L-27B', producto: 'Leche Entera 1L', caducidad: '2027-02-15', cant: 12, estado: 'Vigente' },
+        { lote: 'L-EXP', producto: 'Pan Blanco Grande', caducidad: '2026-12-01', cant: 4, estado: 'Caducado' },
       ],
-      kardex: [
-        { fecha: '2026-12-15 09:10', tipo: 'ENTRADA_STOCK', sku: 'LEC-001', cant: '+12', saldo: '6 → 18', motivo: 'Lote LOT-LEC-2027B' },
-        { fecha: '2026-12-15 10:05', tipo: 'SALIDA_VENTA', sku: 'ARR-001', cant: '-3', saldo: '15 → 12', motivo: 'Venta VTA-0004 (PEPS)' },
+      movs: [
+        { fecha: 'Hoy 09:10', tipo: 'Entrada', sku: 'LEC-001', cant: '+12', saldo: '18', motivo: 'Compra proveedor' },
+        { fecha: 'Hoy 10:05', tipo: 'Salida', sku: 'ARR-001', cant: '-3', saldo: '12', motivo: 'Venta mostrador' },
+        { fecha: 'Hoy 11:20', tipo: 'Traspaso', sku: 'ACE-001', cant: '+6', saldo: '6', motivo: 'Bodega → Mostrador' },
       ],
       alertas: [
-        { id: 1, tipo: 'STOCK_MINIMO', msg: 'msj4: Arroz Súper Extra Kg alcanzó mínimo (12 / 15).', ok: false },
-        { id: 2, tipo: 'PROXIMO_CADUCAR', msg: 'msj5: LOT-LEC-2026A caduca el 2026-12-28.', ok: false },
-        { id: 3, tipo: 'LOTE_CADUCADO', msg: 'msj6: LOT-PAN-EXP caducado (bloqueado).', ok: false },
+        { id: 1, tipo: 'Stock bajo', texto: 'Arroz Súper Extra 1kg (12 / 15 mín.)', ok: false },
+        { id: 2, tipo: 'Por vencer', texto: 'Leche Entera 1L · Lote L-26A vence 28/12/2026', ok: false },
+        { id: 3, tipo: 'Caducado', texto: 'Pan Blanco Grande · Lote L-EXP bloqueado (4 u.)', ok: false },
       ]
     };
 
     const MODS = [
-      { id: 'ventas', sc: 'F1', label: 'Ventas', ext: true, desc: 'Cobro en caja · consume POST /api/inventario/descuento-venta' },
-      { id: 'productos', sc: 'F2', label: 'Productos', ext: true, desc: 'Catálogo de artículos · expone /api/productos y Kits F2' },
-      { id: 'inventario', sc: 'F3', label: 'Inventario', ext: false, desc: 'Módulo de Inventario completo' },
-      { id: 'credito', sc: 'F4', label: 'Crédito', ext: true, desc: 'Líneas de crédito y abonos · integrado vía int_cliente' },
-      { id: 'integracion', sc: 'F6', label: 'Integración (int_*)', ext: false, desc: 'Capa desacoplada e integridad referencial' },
+      { id: 'producto', key: 'F3', label: 'Producto' },
+      { id: 'inventario', key: 'F4', label: 'Inventario' },
     ];
-
     const TABS = [
-      { id: 'resumen', label: 'Resumen', roles: ['ADMINISTRADOR', 'EMPLEADO_CONFIANZA', 'EMPLEADO'] },
-      { id: 'stock', label: 'Existencias / PEPS', roles: ['ADMINISTRADOR', 'EMPLEADO_CONFIANZA', 'EMPLEADO'] },
-      { id: 'lotes', label: 'Lotes y Caducidad', roles: ['ADMINISTRADOR', 'EMPLEADO_CONFIANZA', 'EMPLEADO'] },
-      { id: 'kardex', label: 'Kardex', roles: ['ADMINISTRADOR', 'EMPLEADO_CONFIANZA'] },
-      { id: 'alertas', label: 'Alertas', roles: ['ADMINISTRADOR', 'EMPLEADO_CONFIANZA', 'EMPLEADO'] },
+      { id: 'resumen', label: 'Resumen', roles: ['ADMIN', 'ENCARGADO', 'EMPLEADO'] },
+      { id: 'existencias', label: 'Existencias', roles: ['ADMIN', 'ENCARGADO', 'EMPLEADO'] },
+      { id: 'entradas', label: 'Entradas', roles: ['ADMIN', 'ENCARGADO'] },
+      { id: 'lotes', label: 'Lotes', roles: ['ADMIN', 'ENCARGADO', 'EMPLEADO'] },
+      { id: 'ajustes', label: 'Ajustes', roles: ['ADMIN'] },
+      { id: 'traspasos', label: 'Traspasos', roles: ['ADMIN'] },
+      { id: 'kardex', label: 'Movimientos', roles: ['ADMIN', 'ENCARGADO'] },
+      { id: 'alertas', label: 'Alertas', roles: ['ADMIN', 'ENCARGADO', 'EMPLEADO'] },
     ];
 
     const canCost = () => state.role !== 'EMPLEADO';
-    const kitDisp = () => Math.min(state.productos[0].most, state.productos[4].most);
 
-    function msg(type, text) {
+    function showToast(ok, txt) {
       const t = document.getElementById('toast');
       t.style.display = 'flex';
-      t.style.background = type === 'ok' ? 'var(--ok-bg)' : 'var(--err-bg)';
-      t.style.color = type === 'ok' ? 'var(--ok-tx)' : 'var(--err-tx)';
-      t.innerHTML = `<span>${text}</span><button class="btn" onclick="this.parentElement.style.display='none'">Cerrar</button>`;
+      t.className = `toast ${ok ? 'pill ok' : 'pill err'}`;
+      t.style.borderRadius = '8px';
+      t.innerHTML = `<span>${txt}</span><button class="btn" onclick="this.parentElement.style.display='none'">Cerrar</button>`;
     }
 
     function render() {
+      const shell = document.getElementById('shell');
+      shell.className = `app-shell ${state.theme === 'light' ? 'theme-light' : 'theme-dark'}`;
+      document.getElementById('themeBtn').textContent = state.theme === 'light' ? 'Oscuro' : 'Claro';
       document.getElementById('roleSel').value = state.role;
-      document.getElementById('rolePill').textContent = state.role;
-      const pend = state.alertas.filter(a => !a.ok).length;
 
-      document.getElementById('modBar').innerHTML = MODS.map(m => `
-        <button class="mod-btn ${state.mod === m.id ? 'active' : ''} ${m.ext ? 'ext' : ''}" onclick="state.mod='${m.id}'; render();">
-          <span class="sc">${m.sc}</span>
+      const pend = state.alertas.filter(a => !a.ok).length;
+      document.getElementById('modStrip').innerHTML = MODS.map(m => `
+        <button type="button" class="mod-btn ${state.mod === m.id ? 'active' : ''}" onclick="state.mod='${m.id}'; render();">
+          <span class="sc">${m.key}</span>
           <span>${m.label}</span>
           ${m.id === 'inventario' && pend ? `<span class="pill err">${pend}</span>` : ''}
-          ${m.ext ? '<span class="pill info">Integrable</span>' : ''}
         </button>
       `).join('');
 
@@ -160,79 +168,60 @@
         sb.style.display = 'none';
       } else {
         sb.style.display = 'flex';
-        const vis = TABS.filter(t => t.roles.includes(state.role));
-        if (!vis.some(t => t.id === state.tab)) state.tab = 'resumen';
-        sb.innerHTML = vis.map(t => `
-          <button class="side-btn ${state.tab === t.id ? 'active' : ''}" onclick="state.tab='${t.id}'; render();">
+        const allowed = TABS.filter(t => t.roles.includes(state.role));
+        if (!allowed.some(t => t.id === state.tab)) state.tab = 'resumen';
+        sb.innerHTML = allowed.map(t => `
+          <button type="button" class="side-btn ${state.tab === t.id ? 'active' : ''}" onclick="state.tab='${t.id}'; render();">
             <span>${t.label}</span>
             ${t.id === 'alertas' && pend ? `<span class="pill err">${pend}</span>` : ''}
           </button>
         `).join('');
       }
 
-      const c = document.getElementById('content');
-      if (state.mod === 'integracion') {
-        c.innerHTML = `<div class="card"><h3 style="margin-top:0;">Capa de Integración (int_*)</h3><p>Tablas puente activas: <code>int_sucursal</code>, <code>int_usuario</code>, <code>int_cliente</code>, <code>int_venta</code>, <code>int_detalle_venta</code>, <code>int_forma_pago</code>, <code>int_caja_turno</code>.</p><span class="pill ok">0 huérfanos referenciales</span></div>`;
+      const ws = document.getElementById('workspace');
+      if (state.mod === 'producto') {
+        ws.innerHTML = `<div class="card"><h3 style="margin-top:0;">Módulo de Producto</h3><p style="color:var(--tx-muted);">Espacio reservado para acoplar la vista del equipo de Producto.</p><button class="btn primary" onclick="state.mod='inventario'; render();">Ir a Inventario</button></div>`;
         return;
       }
-      if (state.mod !== 'inventario') {
-        const m = MODS.find(x => x.id === state.mod);
-        c.innerHTML = `<div class="card"><h3 style="margin-top:0;">${m.label} (${m.sc}) — Módulo integrable</h3><p>${m.desc}</p><p>Para montarlo en la app React: registra el componente en <code>frontend/src/modulesRegistry.js</code> o importa <code>&lt;InventarioModule embedded /&gt;</code> en su propio frontend.</p><button class="btn primary" onclick="state.mod='inventario'; render();">Ir a Inventario</button></div>`;
-        return;
-      }
+
+      const q = state.search.toLowerCase();
+      const prods = state.productos.filter(p => !q || p.sku.toLowerCase().includes(q) || p.nombre.toLowerCase().includes(q));
+      const bajos = state.productos.filter(p => p.min > 0 && p.mostrador <= p.min);
+      const val = state.productos.filter(p => p.modo !== 'Kit').reduce((s, p) => s + (p.mostrador + p.bodega) * p.costo, 0);
 
       if (state.tab === 'resumen') {
-        const val = state.productos.filter(p => p.usaInv && p.modo !== 'KIT').reduce((a, p) => a + (p.most + p.bod) * p.costo, 0);
-        c.innerHTML = `
+        ws.innerHTML = `
           <div class="kpis">
-            <div class="kpi purple"><div>Valuación Vigente (F7)</div><div class="kpi-val">${canCost() ? '$' + val.toFixed(2) : 'Restringido'}</div></div>
-            <div class="kpi blue"><div>Kits Armables (F2)</div><div class="kpi-val">${kitDisp()}</div></div>
-            <div class="kpi slate"><div>Alertas Pendientes</div><div class="kpi-val" style="color:var(--err-tx);">${pend}</div></div>
+            <div class="card"><div class="kpi-lbl">Valor del inventario</div><div class="kpi-val">${canCost() ? '$' + val.toFixed(2) : 'Oculto'}</div></div>
+            <div class="card"><div class="kpi-lbl">Stock bajo</div><div class="kpi-val" style="color:var(--warn-tx);">${bajos.length}</div></div>
+            <div class="card"><div class="kpi-lbl">Alertas activas</div><div class="kpi-val" style="color:var(--err-tx);">${pend}</div></div>
           </div>
-          <div class="card"><h3 style="margin-top:0;">Resumen operativo</h3><p style="color:var(--grey-500); margin-bottom:0;">Use la barra superior (F1–F6) para alternar módulos o las pestañas laterales para probar existencias, lotes PEPS, Kardex y alertas.</p></div>`;
-      } else if (state.tab === 'stock') {
-        c.innerHTML = `
-          <div class="card" style="overflow-x:auto;">
-            <h3 style="margin-top:0;">Existencias Multialmacén</h3>
-            <table>
-              <thead><tr><th>SKU</th><th>Producto</th><th>Modo</th><th>Mostrador</th><th>Bodega</th>${canCost() ? '<th>Costo</th>' : ''}<th>Venta</th></tr></thead>
-              <tbody>
-                ${state.productos.map(p => `<tr><td><code>${p.sku}</code></td><td>${p.desc}</td><td>${p.modo}</td><td>${p.modo === 'KIT' ? kitDisp() + ' (F2)' : (p.usaInv ? p.most : 'N/A')}</td><td>${p.modo === 'KIT' || !p.usaInv ? '—' : p.bod}</td>${canCost() ? `<td>$${p.costo.toFixed(2)}</td>` : ''}<td>$${p.venta.toFixed(2)}</td></tr>`).join('')}
-              </tbody>
-            </table>
-          </div>
-          <div class="card" style="display:flex; flex-wrap:wrap; gap:10px; align-items:center;">
-            <strong>Simular venta PEPS (MI-CU8):</strong>
-            <select id="vp">${state.productos.filter(p => p.usaInv).map(p => `<option value="${p.id}">${p.sku} · ${p.desc}</option>`).join('')}</select>
-            <input id="vc" type="number" value="2" min="1" style="width:80px;" />
-            <button class="btn primary" onclick="vender()">Descontar stock</button>
-          </div>`;
+          <div class="card"><h3 style="margin-top:0;">Avisos recientes</h3>${state.alertas.filter(a=>!a.ok).map(a=>`<div style="display:flex; justify-content:space-between; padding:7px 0; border-bottom:1px solid var(--border);"><span><strong>${a.tipo}:</strong> ${a.texto}</span><button class="btn" onclick="state.alertas.find(x=>x.id===${a.id}).ok=true; render();">Listo</button></div>`).join('') || '<span style="color:var(--tx-muted);">Sin alertas pendientes.</span>'}</div>`;
+      } else if (state.tab === 'existencias') {
+        ws.innerHTML = `<div class="card" style="overflow-x:auto;"><div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;"><h3 style="margin:0;">Existencias por almacén</h3><select onchange="state.almacen=this.value; render();"><option value="TODOS" ${state.almacen==='TODOS'?'selected':''}>Todos</option><option value="Mostrador" ${state.almacen==='Mostrador'?'selected':''}>Mostrador</option><option value="Bodega" ${state.almacen==='Bodega'?'selected':''}>Bodega</option></select></div><table><thead><tr><th>Código</th><th>Producto</th><th>Tipo</th>${state.almacen!=='Bodega'?'<th>Mostrador</th>':''}${state.almacen!=='Mostrador'?'<th>Bodega</th>':''}${canCost()?'<th>Costo</th>':''}<th>Estado</th></tr></thead><tbody>${prods.map(p=>{const bajo=p.min>0&&p.mostrador<=p.min; return `<tr><td><code>${p.sku}</code></td><td>${p.nombre}</td><td>${p.modo}</td>${state.almacen!=='Bodega'?`<td><strong>${p.mostrador}</strong></td>`:''}${state.almacen!=='Mostrador'?`<td>${p.modo==='Kit'?'—':p.bodega}</td>`:''}${canCost()?`<td>$${p.costo.toFixed(2)}</td>`:''}<td><span class="pill ${bajo?'warn':'ok'}">${bajo?'Bajo':'Óptimo'}</span></td></tr>`;}).join('')}</tbody></table></div>`;
+      } else if (state.tab === 'entradas') {
+        ws.innerHTML = `<div class="card"><h3 style="margin-top:0;">Registrar entrada</h3><div style="display:flex; flex-wrap:wrap; gap:8px;"><select id="inP">${state.productos.filter(p=>p.modo!=='Kit').map(p=>`<option value="${p.id}">${p.sku} · ${p.nombre}</option>`).join('')}</select><input id="inC" type="number" value="5" min="1" style="width:90px;" /><input id="inF" type="date" value="2027-03-15" /><button class="btn primary" onclick="regEnt()">Guardar entrada</button></div></div>`;
       } else if (state.tab === 'lotes') {
-        c.innerHTML = `<div class="card" style="overflow-x:auto;"><h3 style="margin-top:0;">Lotes PEPS</h3><table><thead><tr><th>Lote</th><th>Producto</th><th>Caducidad</th><th>Restante</th><th>Estatus</th></tr></thead><tbody>${state.lotes.map(l => `<tr><td><code>${l.lote}</code></td><td>${l.prod}</td><td>${l.cad}</td><td>${l.cant}</td><td><span class="pill ${l.est === 'CADUCADO' ? 'err' : l.est === 'POR_VENCER' ? 'warn' : 'ok'}">${l.est}</span></td></tr>`).join('')}</tbody></table></div>`;
+        ws.innerHTML = `<div class="card" style="overflow-x:auto;"><h3 style="margin-top:0;">Lotes y caducidad</h3><table><thead><tr><th>Lote</th><th>Producto</th><th>Caducidad</th><th>Cantidad</th><th>Estado</th></tr></thead><tbody>${state.lotes.map(l=>`<tr><td><code>${l.lote}</code></td><td>${l.producto}</td><td>${l.caducidad}</td><td><strong>${l.cant}</strong></td><td><span class="pill ${l.estado==='Caducado'?'err':l.estado==='Por vencer'?'warn':'ok'}">${l.estado}</span></td></tr>`).join('')}</tbody></table></div>`;
+      } else if (state.tab === 'ajustes') {
+        ws.innerHTML = `<div class="card"><h3 style="margin-top:0;">Ajuste de existencia</h3><div style="display:flex; flex-wrap:wrap; gap:8px;"><select id="ajP">${state.productos.filter(p=>p.modo!=='Kit').map(p=>`<option value="${p.id}">${p.sku} · ${p.nombre}</option>`).join('')}</select><input id="ajC" type="number" value="2" min="1" style="width:90px;" /><input id="ajM" type="text" value="Conteo físico" /><button class="btn primary" onclick="regAj()">Aplicar</button></div></div>`;
+      } else if (state.tab === 'traspasos') {
+        ws.innerHTML = `<div class="card"><h3 style="margin-top:0;">Traspaso Bodega → Mostrador</h3><div style="display:flex; flex-wrap:wrap; gap:8px;"><select id="trP">${state.productos.filter(p=>p.modo!=='Kit').map(p=>`<option value="${p.id}">${p.sku} · ${p.nombre} (Bod: ${p.bodega})</option>`).join('')}</select><input id="trC" type="number" value="3" min="1" style="width:90px;" /><button class="btn primary" onclick="regTr()">Transferir</button></div></div>`;
       } else if (state.tab === 'kardex') {
-        c.innerHTML = `<div class="card" style="overflow-x:auto;"><h3 style="margin-top:0;">Kardex Inmutable</h3><table><thead><tr><th>Fecha</th><th>Tipo</th><th>SKU</th><th>Cant.</th><th>Saldo</th><th>Motivo</th></tr></thead><tbody>${state.kardex.map(k => `<tr><td>${k.fecha}</td><td>${k.tipo}</td><td><code>${k.sku}</code></td><td>${k.cant}</td><td>${k.saldo}</td><td>${k.motivo}</td></tr>`).join('')}</tbody></table></div>`;
+        ws.innerHTML = `<div class="card" style="overflow-x:auto;"><h3 style="margin-top:0;">Historial de movimientos</h3><table><thead><tr><th>Fecha</th><th>Tipo</th><th>Código</th><th>Cant.</th><th>Saldo</th><th>Motivo</th></tr></thead><tbody>${state.movs.map(m=>`<tr><td>${m.fecha}</td><td><strong>${m.tipo}</strong></td><td><code>${m.sku}</code></td><td>${m.cant}</td><td>${m.saldo}</td><td>${m.motivo}</td></tr>`).join('')}</tbody></table></div>`;
       } else if (state.tab === 'alertas') {
-        c.innerHTML = `<div class="card"><h3 style="margin-top:0;">Alertas (MI-CU9)</h3>${state.alertas.map(a => `<div style="display:flex; justify-content:space-between; padding:8px 0; border-bottom:1px solid var(--grey-200);"><span><strong>${a.tipo}:</strong> ${a.msg}</span>${a.ok ? '<span class="pill ok">Atendida</span>' : `<button class="btn" onclick="state.alertas.find(x=>x.id===${a.id}).ok=true; render();">Atender</button>`}</div>`).join('')}</div>`;
+        ws.innerHTML = `<div class="card"><h3 style="margin-top:0;">Alertas de inventario</h3>${state.alertas.map(a=>`<div style="display:flex; justify-content:space-between; padding:8px 0; border-bottom:1px solid var(--border);"><span style="${a.ok?'text-decoration:line-through;opacity:.5':''}"><strong>${a.tipo}:</strong> ${a.texto}</span>${a.ok?'<span class="pill ok">Atendida</span>':`<button class="btn" onclick="state.alertas.find(x=>x.id===${a.id}).ok=true; render();">Atender</button>`}</div>`).join('')}</div>`;
       }
     }
 
-    function vender() {
-      const p = state.productos.find(x => x.id === Number(document.getElementById('vp').value));
-      const c = Number(document.getElementById('vc').value);
-      if (p.modo === 'KIT') {
-        if (c > kitDisp()) return msg('err', 'msj3: Stock armable insuficiente.');
-        state.productos[0].most -= c; state.productos[4].most -= c;
-        state.kardex.unshift({ fecha: 'Ahora', tipo: 'SALIDA_VENTA', sku: p.sku, cant: '-' + c, saldo: (kitDisp()+c) + ' → ' + kitDisp(), motivo: 'Kit PEPS (MI-CU33)' });
-      } else {
-        if (c > p.most) return msg('err', 'msj3: Stock insuficiente en Mostrador.');
-        const ant = p.most; p.most -= c;
-        state.kardex.unshift({ fecha: 'Ahora', tipo: 'SALIDA_VENTA', sku: p.sku, cant: '-' + c, saldo: ant + ' → ' + p.most, motivo: 'Descuento PEPS (MI-CU8)' });
-      }
-      msg('ok', `Descuento aplicado en ${p.sku}.`);
-      render();
-    }
+    function regEnt() { const p=state.productos.find(x=>x.id===Number(document.getElementById('inP').value)), c=Number(document.getElementById('inC').value), f=document.getElementById('inF').value; if(f<='2026-12-15') return showToast(false,'Fecha caducada bloqueada.'); p.mostrador+=c; state.movs.unshift({fecha:'Ahora',tipo:'Entrada',sku:p.sku,cant:'+'+c,saldo:String(p.mostrador),motivo:'Entrada manual'}); showToast(true,'Entrada registrada en '+p.sku); render(); }
+    function regAj() { const p=state.productos.find(x=>x.id===Number(document.getElementById('ajP').value)), c=Number(document.getElementById('ajC').value), m=document.getElementById('ajM').value.trim(); if(!m||c>p.mostrador) return showToast(false,'Datos inválidos o stock insuficiente.'); p.mostrador-=c; state.movs.unshift({fecha:'Ahora',tipo:'Ajuste',sku:p.sku,cant:'-'+c,saldo:String(p.mostrador),motivo:m}); showToast(true,'Ajuste aplicado en '+p.sku); render(); }
+    function regTr() { const p=state.productos.find(x=>x.id===Number(document.getElementById('trP').value)), c=Number(document.getElementById('trC').value); if(c>p.bodega) return showToast(false,'Stock insuficiente en Bodega.'); p.bodega-=c; p.mostrador+=c; state.movs.unshift({fecha:'Ahora',tipo:'Traspaso',sku:p.sku,cant:'+'+c,saldo:String(p.mostrador),motivo:'Bodega → Mostrador'}); showToast(true,'Traspaso completado en '+p.sku); render(); }
 
+    document.getElementById('themeBtn').addEventListener('click', () => { state.theme = state.theme === 'light' ? 'dark' : 'light'; render(); });
     document.getElementById('roleSel').addEventListener('change', (e) => { state.role = e.target.value; render(); });
+    document.getElementById('searchInput').addEventListener('input', (e) => { state.search = e.target.value; if(state.mod==='inventario'&&state.tab!=='existencias'&&state.search.trim()) state.tab='existencias'; render(); });
+    window.addEventListener('keydown', (e) => { if(['INPUT','SELECT','TEXTAREA'].includes(document.activeElement?.tagName)) return; const m = MODS.find(x=>x.key===e.key); if(m){ e.preventDefault(); state.mod=m.id; render(); } });
     render();
   </script>
 </body>

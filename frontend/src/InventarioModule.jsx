@@ -13,24 +13,24 @@ import InventarioKardexPage from './pages/InventarioKardexPage.jsx';
 import InventarioAlertasPage from './pages/InventarioAlertasPage.jsx';
 
 export const INVENTARIO_TABS_META = {
-  resumen: ['Resumen de Inventario', 'Panel operativo multialmacén con valuación vigente F7 y alertas'],
-  stock: ['Existencias y Entradas', 'Consulta por almacén, entradas (MI-CU1), bajos (MI-CU3) y descuento PEPS (MI-CU8)'],
-  ajustes: ['Ajustes y Conteo Físico', 'Correcciones manuales, mermas y conteo físico auditado (MI-CU2)'],
-  lotes: ['Lotes y Caducidades', 'Control PEPS por fecha de vencimiento (MI-RN3, MI-RN5, MI-RN7)'],
-  traspasos: ['Traspasos entre Almacenes', 'Traslados atómicos con Kardex dual (MI-CU7)'],
-  valuado: ['Reporte Valuado de Inventario', 'Valor monetario vigente excluyendo lotes caducados (MI-CU4)'],
-  kardex: ['Movimientos y Kardex', 'Bitácora inmutable por producto (MI-CU6) y reporte operativo (MI-CU5)'],
-  alertas: ['Monitor de Alertas', 'Stock mínimo y lotes próximos a caducar o vencidos (MI-CU9)'],
+  resumen: ['Resumen', 'Panorama general de existencias, valor y avisos'],
+  stock: ['Existencias', 'Consulta por almacén, entradas, stock bajo y salidas'],
+  ajustes: ['Ajustes', 'Correcciones manuales, mermas y conteo físico'],
+  lotes: ['Lotes', 'Control por fecha de caducidad (PEPS)'],
+  traspasos: ['Traspasos', 'Traslados de mercancía entre almacenes'],
+  valuado: ['Valuado', 'Valor monetario de existencias vigentes'],
+  kardex: ['Movimientos', 'Historial inmutable y reporte por periodo'],
+  alertas: ['Alertas', 'Avisos de stock mínimo y caducidades'],
 };
 
 const EMBEDDED_TABS = [
   { id: 'resumen', label: 'Resumen', roles: null },
-  { id: 'stock', label: 'Existencias / Entradas', roles: null },
+  { id: 'stock', label: 'Existencias', roles: null },
   { id: 'ajustes', label: 'Ajustes', roles: ['ADMINISTRADOR'] },
-  { id: 'lotes', label: 'Lotes PEPS', roles: null },
+  { id: 'lotes', label: 'Lotes', roles: null },
   { id: 'traspasos', label: 'Traspasos', roles: ['ADMINISTRADOR'] },
   { id: 'valuado', label: 'Valuado', roles: ['ADMINISTRADOR', 'EMPLEADO_CONFIANZA'] },
-  { id: 'kardex', label: 'Kardex', roles: ['ADMINISTRADOR', 'EMPLEADO_CONFIANZA'] },
+  { id: 'kardex', label: 'Movimientos', roles: ['ADMINISTRADOR', 'EMPLEADO_CONFIANZA'] },
   { id: 'alertas', label: 'Alertas', roles: null },
 ];
 

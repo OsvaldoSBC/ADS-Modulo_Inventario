@@ -1,12 +1,12 @@
 import React, { useEffect, useState } from 'react';
 import {
-  IconLayoutDashboard,
-  IconPackages,
-  IconAdjustmentsHorizontal,
-  IconCalendarTime,
-  IconArrowsExchange,
-  IconReportMoney,
-  IconClipboardList,
+  IconLayoutGrid,
+  IconList,
+  IconAdjustments,
+  IconClock,
+  IconArrowsLeftRight,
+  IconCash,
+  IconFileText,
   IconBell,
   IconPlugConnected,
   IconMenu2,
@@ -14,8 +14,11 @@ import {
   IconX,
   IconLogout,
   IconChevronRight,
+  IconSun,
+  IconMoon,
 } from '@tabler/icons-react';
 import { useAuth } from '../context/AuthContext.jsx';
+import { useTheme } from '../context/ThemeContext.jsx';
 
 export default function BerryLayout({
   modules = [],
@@ -33,6 +36,7 @@ export default function BerryLayout({
   children,
 }) {
   const { user, logout, can } = useAuth();
+  const { theme, toggleTheme } = useTheme();
   const [sidebarOpen, setSidebarOpen] = useState(true);
   const [notifOpen, setNotifOpen] = useState(false);
   const [profileOpen, setProfileOpen] = useState(false);
@@ -56,29 +60,29 @@ export default function BerryLayout({
 
   const groups = [
     {
-      title: 'Panel Principal',
-      items: [{ id: 'resumen', label: 'Resumen', icon: IconLayoutDashboard, show: true }],
+      title: 'General',
+      items: [{ id: 'resumen', label: 'Resumen', icon: IconLayoutGrid, show: true }],
     },
     {
-      title: 'Operación de Inventario',
+      title: 'Inventario',
       items: [
-        { id: 'stock', label: 'Existencias y Entradas', icon: IconPackages, show: true },
-        { id: 'ajustes', label: 'Ajustes y Conteo', icon: IconAdjustmentsHorizontal, show: can('ADMINISTRADOR') },
-        { id: 'lotes', label: 'Lotes y Caducidad', icon: IconCalendarTime, show: true },
-        { id: 'traspasos', label: 'Traspasos', icon: IconArrowsExchange, show: can('ADMINISTRADOR') },
+        { id: 'stock', label: 'Existencias', icon: IconList, show: true },
+        { id: 'ajustes', label: 'Ajustes', icon: IconAdjustments, show: can('ADMINISTRADOR') },
+        { id: 'lotes', label: 'Lotes', icon: IconClock, show: true },
+        { id: 'traspasos', label: 'Traspasos', icon: IconArrowsLeftRight, show: can('ADMINISTRADOR') },
       ],
     },
     {
-      title: 'Reportes y Auditoría',
+      title: 'Reportes',
       items: [
-        { id: 'valuado', label: 'Reporte Valuado', icon: IconReportMoney, show: can('ADMINISTRADOR', 'EMPLEADO_CONFIANZA') },
-        { id: 'kardex', label: 'Movimientos y Kardex', icon: IconClipboardList, show: can('ADMINISTRADOR', 'EMPLEADO_CONFIANZA') },
-        { id: 'alertas', label: 'Monitor de Alertas', icon: IconBell, badge: alertasPendientes, show: true },
+        { id: 'valuado', label: 'Valuado', icon: IconCash, show: can('ADMINISTRADOR', 'EMPLEADO_CONFIANZA') },
+        { id: 'kardex', label: 'Movimientos', icon: IconFileText, show: can('ADMINISTRADOR', 'EMPLEADO_CONFIANZA') },
+        { id: 'alertas', label: 'Alertas', icon: IconBell, badge: alertasPendientes, show: true },
       ],
     },
     {
       title: 'Sistema',
-      items: [{ id: 'integracion', label: 'Integración (int_*)', icon: IconPlugConnected, show: true, isModule: true }],
+      items: [{ id: 'integracion', label: 'Integración', icon: IconPlugConnected, show: true, isModule: true }],
     },
   ];
 
@@ -97,7 +101,7 @@ export default function BerryLayout({
             <div className="brand-logo">A</div>
             <div>
               <div className="brand-name">Abarrotec</div>
-              <div className="brand-tag">Punto de Venta · Multiempresa</div>
+              <div className="brand-tag">Punto de Venta</div>
             </div>
           </div>
 
@@ -116,7 +120,7 @@ export default function BerryLayout({
             <IconSearch size={17} style={{ color: 'var(--grey-500)', flexShrink: 0 }} />
             <input
               type="text"
-              placeholder="Buscar SKU, descripción o código (%)..."
+              placeholder="Buscar producto o código..."
               value={searchQuery}
               onChange={(e) => {
                 onSearchChange(e.target.value);
@@ -136,10 +140,21 @@ export default function BerryLayout({
 
         <div className="topbar-right">
           {health && (
-            <span className="badge ok" title="Estado de base de datos">
-              MySQL {health.mysql_version} · {health.db}
+            <span className="badge ok" title={`MySQL ${health.mysql_version} · ${health.db}`}>
+              Conectado
             </span>
           )}
+
+          <button
+            type="button"
+            className="btn btn-outline btn-sm"
+            onClick={toggleTheme}
+            aria-label={theme === 'light' ? 'Cambiar a modo oscuro' : 'Cambiar a modo claro'}
+            title={theme === 'light' ? 'Modo oscuro' : 'Modo claro'}
+          >
+            {theme === 'light' ? <IconMoon size={16} /> : <IconSun size={16} />}
+            <span>{theme === 'light' ? 'Oscuro' : 'Claro'}</span>
+          </button>
 
           <div className="notif-wrap">
             <button
@@ -149,7 +164,7 @@ export default function BerryLayout({
                 setNotifOpen((v) => !v);
                 setProfileOpen(false);
               }}
-              aria-label="Alertas de inventario"
+              aria-label="Alertas"
             >
               <IconBell size={20} />
               {alertasPendientes > 0 && <span className="notif-badge">{alertasPendientes}</span>}
@@ -158,7 +173,7 @@ export default function BerryLayout({
             {notifOpen && (
               <div className="dropdown-menu">
                 <div className="dropdown-head">
-                  <strong style={{ fontSize: 13.5 }}>Alertas activas ({alertasPendientes})</strong>
+                  <strong style={{ fontSize: 13.5 }}>Alertas ({alertasPendientes})</strong>
                   <button
                     type="button"
                     className="btn btn-soft btn-sm"
@@ -184,7 +199,9 @@ export default function BerryLayout({
                         onSelectTab('alertas');
                       }}
                     >
-                      <span className={`badge ${a.tipo_alerta === 'STOCK_MINIMO' ? 'warn' : 'err'}`}>{a.tipo_alerta}</span>
+                      <span className={`badge ${a.tipo_alerta === 'STOCK_MINIMO' ? 'warn' : 'err'}`}>
+                        {a.tipo_alerta === 'STOCK_MINIMO' ? 'Stock bajo' : a.tipo_alerta === 'PROXIMO_CADUCAR' ? 'Por vencer' : 'Caducado'}
+                      </span>
                       <span style={{ fontSize: 12.5, whiteSpace: 'normal', lineHeight: 1.3 }}>{a.mensaje}</span>
                     </button>
                   ))}
@@ -233,36 +250,34 @@ export default function BerryLayout({
         </div>
       </header>
 
-      {/* Fila superior de módulos estilo Eleventa */}
-      <nav className="eleventa-module-bar" aria-label="Módulos del sistema">
+      {/* Fila superior de módulos estilo Eleventa: Producto e Inventario */}
+      <nav className="eleventa-module-bar" aria-label="Módulos">
         <div className="module-bar-inner">
           <div className="module-tabs-strip">
             {modules.map((mod) => {
               const ModIcon = mod.icon;
               const active = activeModule === mod.id;
-              const isExternalUnmounted = mod.status !== 'activo' && !mod.component;
               return (
                 <button
                   key={mod.id}
                   type="button"
-                  className={`module-tab-btn ${active ? 'active' : ''} ${isExternalUnmounted ? 'external' : ''}`}
+                  className={`module-tab-btn ${active ? 'active' : ''}`}
                   onClick={() => onSelectModule?.(mod.id)}
                   title={`${mod.shortcut} · ${mod.subtitle}`}
                 >
                   <span className="module-shortcut">{mod.shortcut}</span>
-                  <ModIcon size={17} stroke={1.9} />
+                  <ModIcon size={16} stroke={1.8} />
                   <span>{mod.label}</span>
                   {mod.id === 'inventario' && alertasPendientes > 0 && (
                     <span className="module-alert-dot">{alertasPendientes}</span>
                   )}
-                  {isExternalUnmounted && <span className="module-slot-tag">Integrable</span>}
                 </button>
               );
             })}
           </div>
           <div className="module-bar-meta">
-            <span>Módulo activo:</span>
-            <strong>{currentMod?.label || 'Inventario'}</strong>
+            <span>Atajos:</span>
+            <strong>{modules.map((m) => m.shortcut).join(' / ')}</strong>
           </div>
         </div>
       </nav>
@@ -293,7 +308,7 @@ export default function BerryLayout({
                         }}
                       >
                         <span className="nav-btn-left">
-                          <Icon size={18} stroke={1.8} />
+                          <Icon size={17} stroke={1.8} />
                           <span>{it.label}</span>
                         </span>
                         {it.badge > 0 && <span className="nav-pill">{it.badge}</span>}
@@ -303,13 +318,6 @@ export default function BerryLayout({
                 </div>
               );
             })}
-
-            <div className="sidebar-info-card">
-              <div className="sidebar-info-title">Arquitectura integrable</div>
-              <div className="sidebar-info-text">
-                Cambie de módulo desde la barra superior o acople componentes externos en <code>modulesRegistry.js</code>.
-              </div>
-            </div>
           </aside>
         )}
 
@@ -323,7 +331,7 @@ export default function BerryLayout({
               <div className="breadcrumb-pill">
                 <span>Abarrotec</span>
                 <IconChevronRight size={14} />
-                <span>{currentMod?.label || 'Inventario'}</span>
+                <span>{currentMod?.label || (activeModule === 'integracion' ? 'Integración' : 'Inventario')}</span>
                 {isInventario && (
                   <>
                     <IconChevronRight size={14} />

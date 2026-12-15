@@ -95,7 +95,7 @@ export default function ModuleSlotPage({ moduleDef, onSelectModule }) {
         <div className="main-card-header">
           <div>
             <h2>
-              Módulo {moduleDef.label} ({moduleDef.code}) — Espacio listo para integración
+              Módulo {moduleDef.label}
             </h2>
             <div className="main-card-sub">{moduleDef.subtitle}</div>
           </div>
@@ -112,7 +112,7 @@ export default function ModuleSlotPage({ moduleDef, onSelectModule }) {
               className="btn btn-soft btn-sm"
               onClick={() => onSelectModule('integracion')}
             >
-              <IconPlugConnected size={15} /> Ver capa int_*
+              <IconPlugConnected size={15} /> Ver integración
             </button>
           </div>
         </div>
@@ -120,8 +120,7 @@ export default function ModuleSlotPage({ moduleDef, onSelectModule }) {
         <div className="main-card-body">
           <div className="toast-banner warn" style={{ marginBottom: 18 }}>
             <div>
-              <strong>{moduleDef.label}</strong> pertenece a otro equipo del proyecto y no está montado en esta instancia.
-              Puedes acoplarlo al instante en esta barra superior sin modificar el código del Módulo de Inventario.
+              <strong>{moduleDef.label}</strong> pertenece a otro equipo y puede acoplarse aquí sin modificar Inventario.
             </div>
           </div>
 

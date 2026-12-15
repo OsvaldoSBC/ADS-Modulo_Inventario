@@ -115,8 +115,8 @@ export default function InventarioAjustesPage({ productos, almacenes, lotes, onC
       <section className="main-card">
         <div className="main-card-header">
           <div>
-            <h2>Ajuste manual / Conteo físico (MI-CU2)</h2>
-            <div className="main-card-sub">Exclusivo de Administrador · Exige motivo obligatorio y genera folio auditable</div>
+            <h2>Ajuste manual y conteo físico</h2>
+            <div className="main-card-sub">Solo Administrador · Requiere motivo y genera folio de control</div>
           </div>
           <span className="badge purple">Existencia teórica actual: {stockActual}</span>
         </div>
@@ -168,7 +168,7 @@ export default function InventarioAjustesPage({ productos, almacenes, lotes, onC
               />
             </div>
             <div className="field" style={{ gridColumn: 'span 2' }}>
-              <label>Motivo obligatorio (MI-RN4) *</label>
+              <label>Motivo obligatorio *</label>
               <input
                 required
                 placeholder="Ej. Conteo físico mensual o merma por empaque roto"

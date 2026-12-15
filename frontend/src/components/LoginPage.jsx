@@ -1,16 +1,18 @@
 import React, { useState } from 'react';
-import { IconLock, IconUser } from '@tabler/icons-react';
+import { IconLock, IconUser, IconSun, IconMoon } from '@tabler/icons-react';
 import { useAuth } from '../context/AuthContext.jsx';
+import { useTheme } from '../context/ThemeContext.jsx';
 import ToastBanner from './ToastBanner.jsx';
 
 const QUICK_USERS = [
   { username: 'admin', pass: 'admin123', label: 'Osvaldo', rol: 'Administrador' },
-  { username: 'ana', pass: 'ana123', label: 'Ana', rol: 'Emp. Confianza' },
+  { username: 'ana', pass: 'ana123', label: 'Ana', rol: 'Encargado' },
   { username: 'carlos', pass: 'carlos123', label: 'Carlos', rol: 'Empleado' },
 ];
 
 export default function LoginPage() {
   const { login } = useAuth();
+  const { theme, toggleTheme } = useTheme();
   const [username, setUsername] = useState('admin');
   const [password, setPassword] = useState('admin123');
   const [error, setError] = useState('');
@@ -31,17 +33,28 @@ export default function LoginPage() {
 
   return (
     <div className="login-shell">
-      <div className="login-card">
+      <div className="login-card" style={{ position: 'relative' }}>
+        <button
+          type="button"
+          className="btn btn-outline btn-sm"
+          onClick={toggleTheme}
+          style={{ position: 'absolute', top: 16, right: 16 }}
+          aria-label="Cambiar tema"
+        >
+          {theme === 'light' ? <IconMoon size={15} /> : <IconSun size={15} />}
+          <span>{theme === 'light' ? 'Oscuro' : 'Claro'}</span>
+        </button>
+
         <div className="login-brand">
           <div className="brand-logo">A</div>
           <div>
             <div className="brand-name">Abarrotec</div>
-            <div className="brand-tag">Módulo de Inventario · ESCOM 5CM1</div>
+            <div className="brand-tag">Punto de Venta · Inventario</div>
           </div>
         </div>
 
         <h1 className="login-title">Iniciar sesión</h1>
-        <p className="login-sub">Control multialmacén, lotes PEPS y Kardex inmutable</p>
+        <p className="login-sub">Control de existencias, lotes y movimientos</p>
 
         {error && <ToastBanner toast={{ type: 'err', message: error }} onClose={() => setError('')} />}
 

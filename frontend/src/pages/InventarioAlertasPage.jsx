@@ -54,15 +54,15 @@ export default function InventarioAlertasPage({ almacenes, onChanged }) {
       <section className="main-card">
         <div className="main-card-header">
           <div>
-            <h2>Monitor preventivo de alertas (MI-CU9 / MI-RN5 / MI-RN6)</h2>
-            <div className="main-card-sub">Detecta stock bajo mínimo (msj4), lotes por vencer &lt; 30 días (msj5) y caducados (msj6)</div>
+            <h2>Alertas de inventario</h2>
+            <div className="main-card-sub">Stock bajo mínimo, lotes por vencer y lotes caducados</div>
           </div>
           <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
-            <select value={tipo} onChange={(e) => setTipo(e.target.value)} style={{ padding: '7px 10px', borderRadius: 8, border: '1px solid var(--grey-300)' }}>
+            <select value={tipo} onChange={(e) => setTipo(e.target.value)} style={{ padding: '7px 10px', borderRadius: 8, border: '1px solid var(--grey-300)', background: 'var(--grey-50)', color: 'var(--grey-900)' }}>
               <option value="TODAS">Todas las alertas</option>
-              <option value="STOCK_MINIMO">Stock mínimo (msj4)</option>
-              <option value="PROXIMO_CADUCAR">Próximos a caducar &lt; 30d (msj5)</option>
-              <option value="LOTE_CADUCADO">Lotes caducados (msj6)</option>
+              <option value="STOCK_MINIMO">Stock bajo</option>
+              <option value="PROXIMO_CADUCAR">Por vencer (&lt; 30 días)</option>
+              <option value="LOTE_CADUCADO">Caducados</option>
             </select>
             <select value={idAlmacen} onChange={(e) => setIdAlmacen(e.target.value)} style={{ padding: '7px 10px', borderRadius: 8, border: '1px solid var(--grey-300)' }}>
               <option value="">Todos los almacenes</option>

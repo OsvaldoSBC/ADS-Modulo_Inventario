@@ -52,13 +52,13 @@ export default function InventarioValuadoPage({ almacenes, catalogos }) {
             <div className="hero-value" style={{ marginTop: 4 }}>
               ${Number(data.total_valor || 0).toLocaleString('es-MX', { minimumFractionDigits: 2 })}
             </div>
-            <div className="hero-label">Valor monetario total vigente (Fórmula F7)</div>
+            <div className="hero-label">Valor total vigente</div>
           </div>
         </div>
         <div className="berry-hero-card blue" style={{ minHeight: 120 }}>
           <div className="hero-card-content">
             <div className="hero-value" style={{ marginTop: 4 }}>{data.total_unidades}</div>
-            <div className="hero-label">Total de unidades vigentes (excluye caducados)</div>
+            <div className="hero-label">Unidades vigentes</div>
           </div>
         </div>
       </div>
@@ -66,11 +66,11 @@ export default function InventarioValuadoPage({ almacenes, catalogos }) {
       <section className="main-card">
         <div className="main-card-header">
           <div>
-            <h2>Reporte valuado de inventario (MI-CU4)</h2>
-            <div className="main-card-sub">Solo Administrador y Empleado de confianza · Excluye lotes caducados</div>
+            <h2>Reporte valuado</h2>
+            <div className="main-card-sub">Excluye lotes caducados · Solo Administrador y Encargado</div>
           </div>
           <div className="no-print" style={{ display: 'flex', gap: 8, flexWrap: 'wrap', alignItems: 'center' }}>
-            <select value={idAlmacen} onChange={(e) => setIdAlmacen(e.target.value)} style={{ padding: '7px 10px', borderRadius: 8, border: '1px solid var(--grey-300)' }}>
+            <select value={idAlmacen} onChange={(e) => setIdAlmacen(e.target.value)} style={{ padding: '7px 10px', borderRadius: 8, border: '1px solid var(--grey-300)', background: 'var(--grey-50)', color: 'var(--grey-900)' }}>
               <option value="">Todos los almacenes</option>
               {almacenes.map((a) => <option key={a.id_almacen} value={a.id_almacen}>{a.nombre}</option>)}
             </select>

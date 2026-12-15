@@ -81,10 +81,20 @@ export default function App() {
     return <LoginPage />;
   }
 
-  const currentMod = POS_MODULES.find((m) => m.id === activeModule) || POS_MODULES[2];
+  const currentMod = POS_MODULES.find((m) => m.id === activeModule) || POS_MODULES[1];
   const [invTitle, invSub] = INVENTARIO_TABS_META[tab] || INVENTARIO_TABS_META.resumen;
-  const pageTitle = activeModule === 'inventario' ? invTitle : `${currentMod.label} (${currentMod.code})`;
-  const pageSub = activeModule === 'inventario' ? invSub : currentMod.subtitle;
+  const pageTitle =
+    activeModule === 'inventario'
+      ? invTitle
+      : activeModule === 'integracion'
+      ? 'Integración'
+      : currentMod.label;
+  const pageSub =
+    activeModule === 'inventario'
+      ? invSub
+      : activeModule === 'integracion'
+      ? 'Tablas puente y verificación referencial entre módulos'
+      : currentMod.subtitle;
   const alertasPendientesList = alertas.filter((a) => !a.atendida);
 
   function renderActiveModule() {

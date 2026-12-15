@@ -69,7 +69,7 @@ Para desarrollo local usar `npm run dev` (`http://localhost:5173`).
 | `carlos` | `carlos123` | `EMPLEADO` |
 
 ## Integración y API
-- **Interfaz gráfica:** barra superior de módulos (`F1`–`F6`) configurable en `frontend/src/modulesRegistry.js` y componente embebible `<InventarioModule embedded />` en `frontend/src/InventarioModule.jsx`.
+- **Interfaz gráfica:** barra superior (`F3` Producto / `F4` Inventario) configurable en `frontend/src/modulesRegistry.js`, modo Claro/Oscuro y componente embebible `<InventarioModule embedded />` en `frontend/src/InventarioModule.jsx`.
 - **Puntos de integración BD/API:** `db/integracion/` y `backend/src/modules/integration/integration.service.js`.
 - **Rutas principales:** `/api/health`, `/api/auth`, `/api/inventario`, `/api/productos` (solo lectura), `/api/integracion`.
 - **Documentación y vista rápida:** [`docs/integracion.md`](docs/integracion.md), [`docs/diccionarios/inventario_producto_credito_diccionario_datos.md`](docs/diccionarios/inventario_producto_credito_diccionario_datos.md) y [`docs/vista_rapida_inventario.html`](docs/vista_rapida_inventario.html) (sin servidor).

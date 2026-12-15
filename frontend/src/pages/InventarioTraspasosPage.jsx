@@ -100,8 +100,8 @@ export default function InventarioTraspasosPage({ productos, almacenes, onChange
       <section className="main-card">
         <div className="main-card-header">
           <div>
-            <h2>Nuevo traspaso entre almacenes (MI-CU7)</h2>
-            <div className="main-card-sub">Aplica PEPS si el producto maneja lotes y registra movimiento dual en Kardex</div>
+            <h2>Nuevo traspaso entre almacenes</h2>
+            <div className="main-card-sub">Aplica orden PEPS en lotes y registra salida y entrada en historial</div>
           </div>
           <span className="badge blue">Disponible en origen: {stockOrigen}</span>
         </div>

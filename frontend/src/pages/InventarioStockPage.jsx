@@ -176,14 +176,14 @@ export default function InventarioStockPage({
         </button>
         {puedeEscribir && (
           <button type="button" className={`subtab-btn ${subTab === 'entrada' ? 'active' : ''}`} onClick={() => setSubTab('entrada')}>
-            <IconPackageImport size={16} /> Entrada de mercancía (MI-CU1)
+            <IconPackageImport size={16} /> Entradas
           </button>
         )}
         <button type="button" className={`subtab-btn ${subTab === 'bajo_minimo' ? 'active' : ''}`} onClick={() => setSubTab('bajo_minimo')}>
-          <IconAlertTriangle size={16} /> Productos bajos (MI-CU3)
+          <IconAlertTriangle size={16} /> Stock bajo
         </button>
         <button type="button" className={`subtab-btn ${subTab === 'venta_peps' ? 'active' : ''}`} onClick={() => setSubTab('venta_peps')}>
-          <IconShoppingCartDiscount size={16} /> Descuento PEPS / Kit (MI-CU8)
+          <IconShoppingCartDiscount size={16} /> Salida por venta
         </button>
       </div>
 
@@ -256,7 +256,7 @@ export default function InventarioStockPage({
         <section className="main-card">
           <div className="main-card-header">
             <div>
-              <h2>Registrar entrada de mercancía (MI-CU1)</h2>
+              <h2>Registrar entrada de mercancía</h2>
               <div className="main-card-sub">Incrementa existencias, crea lote PEPS si aplica y audita en Kardex</div>
             </div>
           </div>
@@ -367,8 +367,8 @@ export default function InventarioStockPage({
         <section className="main-card">
           <div className="main-card-header">
             <div>
-              <h2>Productos bajo en inventario (MI-CU3)</h2>
-              <div className="main-card-sub">Existencia vigente ≤ mínimo (excluyendo lotes caducados)</div>
+              <h2>Productos bajo stock mínimo</h2>
+              <div className="main-card-sub">Existencia vigente ≤ mínimo (excluye lotes caducados)</div>
             </div>
             <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap', alignItems: 'center' }}>
               <select
@@ -444,9 +444,9 @@ export default function InventarioStockPage({
         <section className="main-card">
           <div className="main-card-header">
             <div>
-              <h2>Descuento automático de stock por venta (MI-CU8 / MI-CU33)</h2>
+              <h2>Salida de stock por venta</h2>
               <div className="main-card-sub">
-                Aplica método PEPS por caducidad próxima (excluyendo vencidos) y desglosa componentes en productos KIT
+                Aplica orden PEPS por caducidad y desglosa kits automáticamente
               </div>
             </div>
           </div>

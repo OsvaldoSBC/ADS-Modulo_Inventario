@@ -97,10 +97,10 @@ export default function InventarioKardexPage({ productos, almacenes, catalogos, 
     <>
       <div className="subtabs no-print">
         <button type="button" className={`subtab-btn ${subTab === 'kardex' ? 'active' : ''}`} onClick={() => setSubTab('kardex')}>
-          <IconClipboardList size={16} /> Kardex por producto (MI-CU6)
+          <IconClipboardList size={16} /> Kardex por producto
         </button>
         <button type="button" className={`subtab-btn ${subTab === 'reporte_mov' ? 'active' : ''}`} onClick={() => setSubTab('reporte_mov')}>
-          <IconReportAnalytics size={16} /> Reporte de movimientos (MI-CU5)
+          <IconReportAnalytics size={16} /> Reporte de movimientos
         </button>
       </div>
 
@@ -110,8 +110,8 @@ export default function InventarioKardexPage({ productos, almacenes, catalogos, 
         <section className="main-card">
           <div className="main-card-header">
             <div>
-              <h2>Bitácora histórica inmutable — Kardex (MI-CU6 / MI-RN1)</h2>
-              <div className="main-card-sub">Solo lectura · Protegida contra UPDATE y DELETE mediante triggers en MySQL</div>
+              <h2>Historial de movimientos (Kardex)</h2>
+              <div className="main-card-sub">Registro histórico inmutable en base de datos</div>
             </div>
             <div className="no-print" style={{ display: 'flex', gap: 8 }}>
               <button type="button" className="btn btn-purple btn-sm" onClick={() => exportKardex('xlsx')} disabled={!kardexData.movimientos.length}>
@@ -198,7 +198,7 @@ export default function InventarioKardexPage({ productos, almacenes, catalogos, 
         <section className="main-card">
           <div className="main-card-header">
             <div>
-              <h2>Reporte operativo de movimientos (MI-CU5)</h2>
+              <h2>Reporte operativo de movimientos</h2>
               <div className="main-card-sub">Detalle cronológico con Había / Cantidad / Hay, responsable, rol y departamento</div>
             </div>
             <div className="no-print" style={{ display: 'flex', gap: 8 }}>

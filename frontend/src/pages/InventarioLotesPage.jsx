@@ -59,8 +59,8 @@ export default function InventarioLotesPage({ lotes, productos, almacenes, onCha
         <section className="main-card">
           <div className="main-card-header">
             <div>
-              <h2>Registrar entrada de lote (MI-CU1 / MI-RN7)</h2>
-              <div className="main-card-sub">El trigger de BD bloquea automáticamente lotes con fecha caducada (msj6)</div>
+              <h2>Registrar entrada de lote</h2>
+              <div className="main-card-sub">Bloquea automáticamente lotes con fecha caducada</div>
             </div>
           </div>
           <div className="main-card-body">
@@ -106,11 +106,11 @@ export default function InventarioLotesPage({ lotes, productos, almacenes, onCha
       <section className="main-card">
         <div className="main-card-header">
           <div>
-            <h2>Lotes ordenados por método PEPS (MI-RN3)</h2>
+            <h2>Lotes ordenados (PEPS)</h2>
             <div className="main-card-sub">Despacho automático priorizando fecha de caducidad más próxima</div>
           </div>
           <div style={{ display: 'flex', gap: 8 }}>
-            <select value={filtroAlmacen} onChange={(e) => setFiltroAlmacen(e.target.value)} style={{ padding: '7px 10px', borderRadius: 8, border: '1px solid var(--grey-300)' }}>
+            <select value={filtroAlmacen} onChange={(e) => setFiltroAlmacen(e.target.value)} style={{ padding: '7px 10px', borderRadius: 8, border: '1px solid var(--grey-300)', background: 'var(--grey-50)', color: 'var(--grey-900)' }}>
               <option value="">Todos los almacenes</option>
               {almacenes.map((a) => <option key={a.id_almacen} value={a.id_almacen}>{a.nombre}</option>)}
             </select>
