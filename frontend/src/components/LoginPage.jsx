@@ -3,7 +3,7 @@ import { IconLock, IconUser } from '@tabler/icons-react';
 import { useAuth } from '../context/AuthContext.jsx';
 import ToastBanner from './ToastBanner.jsx';
 
-const DEMO_USERS = [
+const QUICK_USERS = [
   { username: 'admin', pass: 'admin123', label: 'Osvaldo', rol: 'Administrador' },
   { username: 'ana', pass: 'ana123', label: 'Ana', rol: 'Emp. Confianza' },
   { username: 'carlos', pass: 'carlos123', label: 'Carlos', rol: 'Empleado' },
@@ -83,9 +83,9 @@ export default function LoginPage() {
         </form>
 
         <div className="quick-roles">
-          <div className="quick-roles-title">Cuentas rápidas de prueba (RBAC)</div>
+          <div className="quick-roles-title">Acceso rápido</div>
           <div className="quick-role-grid">
-            {DEMO_USERS.map((u) => (
+            {QUICK_USERS.map((u) => (
               <button
                 key={u.username}
                 type="button"

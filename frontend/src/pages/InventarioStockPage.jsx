@@ -459,7 +459,7 @@ export default function InventarioStockPage({
                 </select>
               </div>
               <div className="field" style={{ gridColumn: 'span 2' }}>
-                <label>Producto (prueba LEC-001 PEPS o KIT-DES-01)</label>
+                <label>Producto</label>
                 <select value={ventaForm.id_producto} onChange={(e) => setVentaForm({ ...ventaForm, id_producto: e.target.value })}>
                   {productos.map((p) => (
                     <option key={p.id_producto} value={p.id_producto}>
