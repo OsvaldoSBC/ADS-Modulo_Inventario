@@ -6,11 +6,7 @@ import { requireAuth } from '../../middleware/auth.js';
 const router = Router();
 router.use(requireAuth);
 
-/**
- * Catálogo de referencia SOLO LECTURA para selectores y consultas del Módulo de Inventario.
- * (El Módulo de Producto no se programa en este proyecto; estas rutas únicamente exponen
- *  los artículos ya existentes en BD con cálculo de stock vigente F1 y stock armable F2).
- */
+// Consulta solo lectura de productos para selectores de inventario
 async function enriquecerStockDisponible(rows, rol) {
   const [stockRows] = await pool.query(
     `SELECT id_producto,

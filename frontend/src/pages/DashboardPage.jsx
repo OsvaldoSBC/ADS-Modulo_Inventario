@@ -21,7 +21,6 @@ export default function DashboardPage({ resumen, alertas, onNavigate }) {
   return (
     <>
       <div className="berry-kpi-grid">
-        {/* EarningCard Berry (Morada) */}
         <div className="berry-hero-card purple">
           <div className="hero-card-content">
             <div className="hero-top">
@@ -43,7 +42,6 @@ export default function DashboardPage({ resumen, alertas, onNavigate }) {
           </div>
         </div>
 
-        {/* TotalOrderCard Berry (Azul + sparkline SVG) */}
         <div className="berry-hero-card blue">
           <div className="hero-card-content">
             <div className="hero-top">
@@ -65,7 +63,6 @@ export default function DashboardPage({ resumen, alertas, onNavigate }) {
           </div>
         </div>
 
-        {/* Columna derecha: dos tarjetas horizontales compactas Berry */}
         <div className="berry-side-stack">
           <div className="berry-mini-card blue">
             <div className="mini-icon-box">
@@ -92,7 +89,6 @@ export default function DashboardPage({ resumen, alertas, onNavigate }) {
       </div>
 
       <div className="dash-two-col">
-        {/* Distribución por departamento y almacén */}
         <section className="main-card">
           <div className="main-card-header">
             <div>
@@ -152,7 +148,6 @@ export default function DashboardPage({ resumen, alertas, onNavigate }) {
           </div>
         </section>
 
-        {/* Alertas recientes + accesos directos */}
         <section className="main-card">
           <div className="main-card-header">
             <div>

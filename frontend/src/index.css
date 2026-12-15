@@ -1023,7 +1023,6 @@ tbody tr:last-child td {
 .badge.purple { background: var(--purple-light); color: var(--purple-dark); }
 .badge.orange { background: var(--orange-light); color: var(--orange-dark); }
 
-/* Reference product card inside MI-CU1 */
 .ref-strip {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));

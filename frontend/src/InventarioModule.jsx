@@ -34,12 +34,6 @@ const EMBEDDED_TABS = [
   { id: 'alertas', label: 'Alertas', roles: null },
 ];
 
-/**
- * Componente autónomo e integrable del Módulo de Inventario.
- * - Modo integrado en BerryLayout: recibe activeTab/onSelectTab y datos compartidos.
- * - Modo embebido (<InventarioModule embedded />): incluye su propia barra de sub-secciones
- *   para incrustarse dentro de otra interfaz gráfica sin duplicar header ni sidebar.
- */
 export default function InventarioModule({
   embedded = false,
   initialTab = 'resumen',

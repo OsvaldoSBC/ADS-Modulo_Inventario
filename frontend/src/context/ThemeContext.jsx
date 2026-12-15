@@ -16,9 +16,7 @@ export function ThemeProvider({ children }) {
     document.documentElement.setAttribute('data-theme', theme);
     try {
       localStorage.setItem(STORAGE_KEY, theme);
-    } catch {
-      // ignore storage errors
-    }
+    } catch {}
   }, [theme]);
 
   function toggleTheme() {
