@@ -61,8 +61,8 @@ Para desarrollo local ejecutar `npm run dev` (`http://localhost:5173`).
 | Usuario | Contraseña | Rol |
 |---|---|---|
 | `admin` | `admin123` (PIN `1234`) | `ADMINISTRADOR` |
-| `ana` | `ana123` | `EMPLEADO_CONFIANZA` |
-| `carlos` | `carlos123` | `EMPLEADO` |
+| `confianza` | `confianza123` | `EMPLEADO_CONFIANZA` |
+| `empleado` | `empleado123` | `EMPLEADO` |
 
 ## Integración y API
 - **Navegación:** barra superior (`F3` Producto / `F4` Inventario), modo Claro/Oscuro y recarga compartida entre módulos.
