@@ -26,12 +26,12 @@ import ProductoEtiquetasPage from './pages/producto/ProductoEtiquetasPage.jsx';
 import ProductoListaPreciosPage from './pages/producto/ProductoListaPreciosPage.jsx';
 
 export const PRODUCTO_TABS_META = {
-  catalogo: ['Catálogo de productos', 'Consulta general, stock armable F2 y confidencialidad por rol'],
-  gestionar: ['Alta y edición', 'Registro integral de productos, redondeo F3 y bitácora inmutable'],
+  catalogo: ['Catálogo de productos', 'Consulta general, existencia de kits y confidencialidad por rol'],
+  gestionar: ['Alta y edición', 'Registro integral de productos, redondeo comercial y bitácora de cambios'],
   departamentos: ['Departamentos', 'Administración de categorías con protección de - Sin Departamento -'],
   promociones: ['Promociones', 'Vigencias, rangos de cantidad y validación de margen'],
   masivo: ['Actualizar precios', 'Ajuste masivo por departamento o proveedor con vista previa'],
-  importar: ['Importar Excel', 'Carga masiva en dos pasos con prevalidación ACID'],
+  importar: ['Importar Excel', 'Carga masiva en dos pasos con validación previa'],
   ventas: ['Historial de ventas', 'Unidades e importes vendidos en ventas completadas'],
   etiquetas: ['Etiquetas 290', 'Generación PDF para impresora térmica 58/80 mm y cenefa'],
   lista_precios: ['Lista de precios', 'Lista comercial pública excluyendo costos y márgenes'],

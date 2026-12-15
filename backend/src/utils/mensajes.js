@@ -22,7 +22,6 @@ export const MENSAJES = {
 
 export function msj(clave, detalle = '') {
   const base = MENSAJES[clave] || '';
-  if (!base) return detalle || clave;
-  const msg = `${clave}: ${base}`;
-  return detalle ? `${msg} (${detalle})` : msg;
+  if (!base) return detalle || '';
+  return detalle ? `${base} (${detalle})` : base;
 }

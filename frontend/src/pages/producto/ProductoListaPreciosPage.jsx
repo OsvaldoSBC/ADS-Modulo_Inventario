@@ -34,7 +34,7 @@ export default function ProductoListaPreciosPage({ catalogos }) {
         formato,
       }).toString();
       await downloadFile(`/productos/lista-precios/exportar?${qs}`, `lista_comercial_precios.${formato}`);
-      setToast({ type: 'ok', message: 'msj18: Operación realizada correctamente en el catálogo de productos.' });
+      setToast({ type: 'ok', message: 'Operación realizada correctamente en el catálogo de productos.' });
     } catch (err) {
       setToast({ type: 'err', message: err.message });
     }
@@ -48,7 +48,7 @@ export default function ProductoListaPreciosPage({ catalogos }) {
         <div className="main-card-header">
           <div>
             <h2>Lista comercial de precios para venta</h2>
-            <div className="main-card-sub">Precios públicos vigentes excluyendo costos de compra y márgenes internos (MP-RN16)</div>
+            <div className="main-card-sub">Precios públicos vigentes excluyendo costos de compra y márgenes internos</div>
           </div>
           <div className="no-print" style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
             <button type="button" className="btn btn-purple btn-sm" onClick={() => exportar('pdf')}>

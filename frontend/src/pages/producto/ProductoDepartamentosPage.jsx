@@ -81,7 +81,7 @@ export default function ProductoDepartamentosPage({ onChanged }) {
             <div className="main-card-sub">Clasificación del catálogo con protección de la categoría predeterminada</div>
           </div>
           <span className="badge purple">
-            <IconFolder size={13} /> MP-CU11
+            <IconFolder size={13} /> Categorías
           </span>
         </div>
         <div className="main-card-body">
@@ -209,7 +209,7 @@ export default function ProductoDepartamentosPage({ onChanged }) {
           <p style={{ margin: 0, lineHeight: 1.5 }}>
             Se eliminará el departamento <strong>{confirmDepto.nombre}</strong>. Los{' '}
             <strong>{confirmDepto.total_productos}</strong> producto(s) asignados se reasignarán automáticamente a{' '}
-            <code>- Sin Departamento -</code> dentro de una transacción ACID.
+            <code>- Sin Departamento -</code> de forma automática y segura.
           </p>
         )}
       </Modal>

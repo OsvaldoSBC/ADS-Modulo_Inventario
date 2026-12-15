@@ -21,7 +21,7 @@ export default function ProductoEtiquetasPage({ productos }) {
     const numCopias = Number(copias);
     if (!p) return;
     if (!(numCopias >= 1)) {
-      setToast({ type: 'err', message: 'msj2: La cantidad de copias debe ser mayor o igual a 1.' });
+      setToast({ type: 'err', message: 'La cantidad de copias debe ser mayor o igual a 1.' });
       return;
     }
     setCola([
@@ -54,7 +54,7 @@ export default function ProductoEtiquetasPage({ productos }) {
         incluir_precio: incluirPrecio,
         incluir_unidad: incluirUnidad,
       });
-      setToast({ type: 'ok', message: 'msj18: Operación realizada correctamente en el catálogo de productos.' });
+      setToast({ type: 'ok', message: 'Operación realizada correctamente en el catálogo de productos.' });
     } catch (err) {
       setToast({ type: 'err', message: err.message });
     } finally {
@@ -73,7 +73,7 @@ export default function ProductoEtiquetasPage({ productos }) {
             <div className="main-card-sub">Impresión térmica 58 mm / 80 mm y cenefa de anaquel en PDF</div>
           </div>
           <span className="badge purple">
-            <IconBarcode size={13} /> MP-CU17
+            <IconBarcode size={13} /> Impresión PDF
           </span>
         </div>
 

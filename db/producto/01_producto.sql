@@ -180,20 +180,20 @@ DELIMITER $$
 DROP TRIGGER IF EXISTS trg_hpc_no_update$$
 CREATE TRIGGER trg_hpc_no_update BEFORE UPDATE ON historial_precio_costo FOR EACH ROW
 BEGIN
-    SIGNAL SQLSTATE '45000' SET MESSAGE_TEXT = 'MP-RN14: Prohibido modificar registros del historial de precios y auditoria.';
+    SIGNAL SQLSTATE '45000' SET MESSAGE_TEXT = 'Prohibido modificar registros del historial de precios y auditoría.';
 END$$
 
 DROP TRIGGER IF EXISTS trg_hpc_no_delete$$
 CREATE TRIGGER trg_hpc_no_delete BEFORE DELETE ON historial_precio_costo FOR EACH ROW
 BEGIN
-    SIGNAL SQLSTATE '45000' SET MESSAGE_TEXT = 'MP-RN14: Prohibido eliminar registros del historial de precios y auditoria.';
+    SIGNAL SQLSTATE '45000' SET MESSAGE_TEXT = 'Prohibido eliminar registros del historial de precios y auditoría.';
 END$$
 
 DROP TRIGGER IF EXISTS trg_depto_default_no_delete$$
 CREATE TRIGGER trg_depto_default_no_delete BEFORE DELETE ON departamento FOR EACH ROW
 BEGIN
     IF OLD.es_predeterminado = 1 THEN
-        SIGNAL SQLSTATE '45000' SET MESSAGE_TEXT = 'MP-RN10 (msj14): Debe seleccionar un departamento valido o la categoria - Sin Departamento - para continuar.';
+        SIGNAL SQLSTATE '45000' SET MESSAGE_TEXT = 'Debe seleccionar un departamento válido o la categoría - Sin Departamento - para continuar.';
     END IF;
 END$$
 DELIMITER ;

@@ -43,8 +43,8 @@ export default function IntegracionPage() {
       <section className="main-card">
         <div className="main-card-header">
           <div>
-            <h2>Verificación de integridad referencial hacia int_*</h2>
-            <div className="main-card-sub">Ejecución en vivo de verificación cruzada (sin llaves foráneas hacia módulos ajenos)</div>
+            <h2>Integridad de datos entre módulos</h2>
+            <div className="main-card-sub">Verificación en vivo de referencias con catálogos y registros externos</div>
           </div>
           <div style={{ display: 'flex', gap: 10, alignItems: 'center' }}>
             <span className={`badge ${totalHuerfanos === 0 ? 'ok' : 'err'}`}>

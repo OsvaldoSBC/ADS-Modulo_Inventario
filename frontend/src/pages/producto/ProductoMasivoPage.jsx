@@ -69,7 +69,7 @@ export default function ProductoMasivoPage({ catalogos, onChanged }) {
             <div className="main-card-sub">Vista previa Antes vs. Después con motivo obligatorio y bitácora inmutable</div>
           </div>
           <span className="badge purple">
-            <IconCurrencyDollar size={13} /> MP-CU18
+            <IconCurrencyDollar size={13} /> Tarifas
           </span>
         </div>
 
@@ -146,7 +146,7 @@ export default function ProductoMasivoPage({ catalogos, onChanged }) {
             </div>
 
             <div className="field" style={{ gridColumn: 'span 2' }}>
-              <label htmlFor="mas-motivo">Motivo obligatorio (MP-RN11) *</label>
+              <label htmlFor="mas-motivo">Motivo obligatorio *</label>
               <input
                 id="mas-motivo"
                 required

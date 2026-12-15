@@ -173,20 +173,20 @@ DELIMITER $$
 DROP TRIGGER IF EXISTS trg_mov_inv_no_update$$
 CREATE TRIGGER trg_mov_inv_no_update BEFORE UPDATE ON movimiento_inventario FOR EACH ROW
 BEGIN
-    SIGNAL SQLSTATE '45000' SET MESSAGE_TEXT = 'MI-RN1: Prohibido modificar registros historicos de la bitacora (Kardex).';
+    SIGNAL SQLSTATE '45000' SET MESSAGE_TEXT = 'Prohibido modificar registros históricos de la bitácora (Kardex).';
 END$$
 
 DROP TRIGGER IF EXISTS trg_mov_inv_no_delete$$
 CREATE TRIGGER trg_mov_inv_no_delete BEFORE DELETE ON movimiento_inventario FOR EACH ROW
 BEGIN
-    SIGNAL SQLSTATE '45000' SET MESSAGE_TEXT = 'MI-RN1: Prohibido eliminar registros historicos de la bitacora (Kardex).';
+    SIGNAL SQLSTATE '45000' SET MESSAGE_TEXT = 'Prohibido eliminar registros históricos de la bitácora (Kardex).';
 END$$
 
 DROP TRIGGER IF EXISTS trg_lote_no_caducado_insert$$
 CREATE TRIGGER trg_lote_no_caducado_insert BEFORE INSERT ON lote_inventario FOR EACH ROW
 BEGIN
     IF NEW.fecha_caducidad IS NOT NULL AND NEW.fecha_caducidad <= CURDATE() THEN
-        SIGNAL SQLSTATE '45000' SET MESSAGE_TEXT = 'MI-RN7 (msj6): No se permite registrar entradas de lotes con fecha caducada.';
+        SIGNAL SQLSTATE '45000' SET MESSAGE_TEXT = 'Operación bloqueada: las existencias o la fecha ingresada corresponden a un lote caducado.';
     END IF;
 END$$
 DELIMITER ;

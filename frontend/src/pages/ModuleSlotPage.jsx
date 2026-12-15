@@ -103,9 +103,9 @@ export default function ModuleSlotPage({ moduleDef, onSelectModule }) {
             <button
               type="button"
               className="btn btn-purple btn-sm"
-              onClick={() => onSelectModule(moduleDef.id === 'inventario' ? 'productos' : 'inventario')}
+              onClick={() => onSelectModule('inventario')}
             >
-              Ir a {moduleDef.id === 'inventario' ? 'Producto' : 'Inventario'} <IconArrowRight size={15} />
+              Ir a Inventario <IconArrowRight size={15} />
             </button>
             <button
               type="button"
@@ -120,14 +120,14 @@ export default function ModuleSlotPage({ moduleDef, onSelectModule }) {
         <div className="main-card-body">
           <div className="toast-banner warn" style={{ marginBottom: 18 }}>
             <div>
-              <strong>{moduleDef.label}</strong> pertenece a otro módulo y puede acoplarse aquí sin modificar Producto.
+              <strong>{moduleDef.label}</strong> pertenece a otro equipo y puede acoplarse aquí sin modificar Inventario.
             </div>
           </div>
 
           <form onSubmit={handleConnectUrl} className="form-grid" style={{ alignItems: 'end' }}>
             <div className="field" style={{ gridColumn: 'span 2' }}>
               <label htmlFor="module-url-input">
-                Acoplar interfaz externa por URL (ej. servidor Vite/React de otro módulo)
+                Acoplar interfaz externa por URL (ej. servidor Vite/React de otro equipo)
               </label>
               <input
                 id="module-url-input"
@@ -161,7 +161,7 @@ export default function ModuleSlotPage({ moduleDef, onSelectModule }) {
             </div>
             <div style={{ fontSize: 13 }}>
               <strong>2. Dentro de otro frontend:</strong> importa{' '}
-              <code>{'<ProductoModule />'}</code> desde <code>frontend/src/ProductoModule.jsx</code> sin duplicar el header.
+              <code>{'<InventarioModule embedded />'}</code> desde <code>frontend/src/InventarioModule.jsx</code> para embeber solo Inventario sin duplicar el header.
             </div>
             <p style={{ margin: 0, fontSize: 12.5, color: 'var(--grey-500)' }}>{c.notes}</p>
           </div>
@@ -171,7 +171,7 @@ export default function ModuleSlotPage({ moduleDef, onSelectModule }) {
           <div className="main-card-header">
             <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
               <IconDatabase size={18} color="var(--blue-dark)" />
-              <h2>Contrato API y tablas int_*</h2>
+              <h2>Contrato de integración del módulo</h2>
             </div>
           </div>
           <div className="main-card-body" style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
