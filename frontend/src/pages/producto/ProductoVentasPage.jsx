@@ -59,7 +59,7 @@ export default function ProductoVentasPage({ catalogos }) {
         <div className="main-card-header">
           <div>
             <h2>Historial de ventas por producto</h2>
-            <div className="main-card-sub">Agrupado sobre ventas COMPLETADAS con control de rango de fechas (MP-RN17)</div>
+            <div className="main-card-sub">Agrupado sobre ventas COMPLETADAS con control de rango de fechas</div>
           </div>
           <div className="no-print" style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
             <button type="button" className="btn btn-soft btn-sm" onClick={exportar}>

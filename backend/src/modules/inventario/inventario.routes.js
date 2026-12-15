@@ -33,7 +33,7 @@ async function sincronizarAlertasYCaducidades(conn = pool) {
   await conn.query(
     `INSERT INTO alerta_inventario (id_inventario, id_lote, tipo_alerta, mensaje)
      SELECT l.id_inventario, l.id_lote, 'LOTE_CADUCADO',
-            CONCAT('msj6: Lote caducado ', l.numero_lote, ' de ', p.descripcion, ' (', l.cantidad_restante, ' u.).')
+            CONCAT('Lote caducado ', l.numero_lote, ' de ', p.descripcion, ' (', l.cantidad_restante, ' u.).')
      FROM lote_inventario l
      JOIN producto p ON p.id_producto = l.id_producto
      WHERE l.estatus = 'CADUCADO' AND l.cantidad_restante > 0
@@ -47,7 +47,7 @@ async function sincronizarAlertasYCaducidades(conn = pool) {
   await conn.query(
     `INSERT INTO alerta_inventario (id_inventario, id_lote, tipo_alerta, mensaje)
      SELECT l.id_inventario, l.id_lote, 'PROXIMO_CADUCAR',
-            CONCAT('msj5: Lote ', l.numero_lote, ' de ', p.descripcion, ' caduca el ', DATE_FORMAT(l.fecha_caducidad, '%Y-%m-%d'), '.')
+            CONCAT('Lote ', l.numero_lote, ' de ', p.descripcion, ' caduca el ', DATE_FORMAT(l.fecha_caducidad, '%Y-%m-%d'), '.')
      FROM lote_inventario l
      JOIN producto p ON p.id_producto = l.id_producto
      WHERE l.estatus = 'POR_VENCER' AND l.cantidad_restante > 0
@@ -61,7 +61,7 @@ async function sincronizarAlertasYCaducidades(conn = pool) {
   await conn.query(
     `INSERT INTO alerta_inventario (id_inventario, id_lote, tipo_alerta, mensaje)
      SELECT s.id_inventario, NULL, 'STOCK_MINIMO',
-            CONCAT('msj4: ', p.descripcion, ' por debajo del mínimo en ', al.nombre, ' (', s.stock_actual, ' / ', s.stock_minimo, ').')
+            CONCAT(p.descripcion, ' por debajo del mínimo en ', al.nombre, ' (', s.stock_actual, ' / ', s.stock_minimo, ').')
      FROM inventario_stock s
      JOIN producto p ON p.id_producto = s.id_producto
      JOIN almacen al ON al.id_almacen = s.id_almacen
@@ -91,7 +91,7 @@ async function descontarPEPS({
   esSalidaKit = 0,
 }) {
   const qty = Number(cantidad);
-  if (!(qty > 0)) throw new AppError('msj2: La cantidad a descontar debe ser mayor a 0.', 400);
+  if (!(qty > 0)) throw new AppError('La cantidad a descontar debe ser mayor a 0.', 400);
 
   const [[prod]] = await conn.query(
     'SELECT id_producto, sku, descripcion, usa_inventario, maneja_lotes_caducidad FROM producto WHERE id_producto = ?',
@@ -99,7 +99,7 @@ async function descontarPEPS({
   );
   if (!prod) throw new AppError(`Producto no encontrado (ID ${idProducto}).`, 404);
   if (!prod.usa_inventario) {
-    throw new AppError(`msj7: ${prod.descripcion} no tiene habilitado el control de inventario.`, 409);
+    throw new AppError(msj('msj7'), 409);
   }
 
   const [stockRows] = await conn.query(
@@ -110,7 +110,7 @@ async function descontarPEPS({
     [idProducto, idAlmacen]
   );
   if (!stockRows.length) {
-    throw new AppError(`msj3: Stock insuficiente para ${prod.descripcion} en el almacén seleccionado.`, 409);
+    throw new AppError(`Stock insuficiente para ${prod.descripcion} en el almacén seleccionado.`, 409);
   }
 
   const stock = stockRows[0];
@@ -142,11 +142,11 @@ async function descontarPEPS({
 
     const dispVigente = lotesVigentes.reduce((s, l) => s + Number(l.cantidad_restante), 0);
     if (dispVigente === 0 && lotesCaducados.length > 0) {
-      throw new AppError(`msj6: Operación bloqueada en ${prod.descripcion}: las existencias corresponden a lotes caducados.`, 409);
+      throw new AppError(msj('msj6'), 409);
     }
     if (dispVigente < qty) {
       throw new AppError(
-        `msj3: Stock vigente insuficiente para ${prod.descripcion} (disponible: ${dispVigente}, solicitado: ${qty}).`,
+        `Stock vigente insuficiente para ${prod.descripcion} (disponible: ${dispVigente}, solicitado: ${qty}).`,
         409
       );
     }
@@ -194,7 +194,7 @@ async function descontarPEPS({
     }
   } else {
     if (anterior < qty) {
-      throw new AppError(`msj3: Stock insuficiente para ${prod.descripcion} (actual: ${anterior}, solicitado: ${qty}).`, 409);
+      throw new AppError(`Stock insuficiente para ${prod.descripcion} (actual: ${anterior}, solicitado: ${qty}).`, 409);
     }
     const sigStock = Number((anterior - qty).toFixed(3));
     const [m] = await conn.query(
@@ -236,7 +236,7 @@ async function descontarPEPS({
        WHERE NOT EXISTS (
          SELECT 1 FROM alerta_inventario WHERE id_inventario = ? AND tipo_alerta = 'STOCK_MINIMO' AND atendida = 0
        )`,
-      [stock.id_inventario, `msj4: ${prod.descripcion} alcanzó stock mínimo (${cursorStock} / ${stock.stock_minimo}).`, stock.id_inventario]
+      [stock.id_inventario, `${prod.descripcion} alcanzó stock mínimo (${cursorStock} / ${stock.stock_minimo}).`, stock.id_inventario]
     );
   }
 
@@ -415,7 +415,7 @@ async function registrarEntradaHandler(req, res) {
 
   const qty = Number(cantidad);
   if (!id_producto || !id_almacen || !(qty > 0)) {
-    throw new AppError('msj2: Campos obligatorios: producto, almacén y cantidad > 0.', 400);
+    throw new AppError('Campos obligatorios: producto, almacén y cantidad > 0.', 400);
   }
 
   const conn = await pool.getConnection();
@@ -431,10 +431,16 @@ async function registrarEntradaHandler(req, res) {
     );
     if (!prod) throw new AppError('Producto no encontrado o inactivo.', 404);
     if (!prod.usa_inventario) {
-      throw new AppError('msj7: Este producto no tiene habilitado el control de inventario.', 409);
+      throw new AppError(msj('msj7'), 409);
     }
-    if (prod.maneja_lotes_caducidad && (!numero_lote || !String(numero_lote).trim())) {
-      throw new AppError('msj2: Este producto controla lotes; captura el número de lote.', 400);
+    if (prod.maneja_lotes_caducidad && (!numero_lote || !String(numero_lote).trim() || !fecha_caducidad)) {
+      throw new AppError(msj('msj2', 'Este producto controla lotes; captura el número de lote y la fecha de caducidad'), 400);
+    }
+    if (fecha_caducidad) {
+      const hoy = new Date().toISOString().slice(0, 10);
+      if (String(fecha_caducidad).slice(0, 10) <= hoy) {
+        throw new AppError(msj('msj6'), 409);
+      }
     }
 
     const costoMov = Number(costo_unitario) > 0 ? Number(costo_unitario) : Number(prod.precio_costo);
@@ -501,9 +507,7 @@ async function registrarEntradaHandler(req, res) {
       id_movimiento: movRes.insertId,
       stock_anterior: anterior,
       stock_nuevo: posterior,
-      mensaje: idLote
-        ? 'msj8: Entrada de stock y lote registrada con éxito en el almacén seleccionado.'
-        : 'msj1: Entrada de mercancía registrada correctamente en Kardex.',
+      mensaje: idLote ? msj('msj8') : msj('msj1'),
     });
   } catch (err) {
     await conn.rollback();
@@ -543,12 +547,12 @@ router.post('/ajustes', requireRole('ADMINISTRADOR'), async (req, res) => {
   const tiposValidos = new Set(['ENTRADA', 'SALIDA', 'CONTEO_FISICO', 'MERMA', 'DANADO_PROVEEDOR']);
 
   if (!id_almacen || !id_producto || !tiposValidos.has(tipo_ajuste) || !motivoLimpio || cantidad === undefined || cantidad === '') {
-    throw new AppError('msj2: Faltan campos obligatorios (almacén, producto, tipo, cantidad y motivo).', 400);
+    throw new AppError('Faltan campos obligatorios (almacén, producto, tipo, cantidad y motivo).', 400);
   }
 
   const val = Number(cantidad);
   if (Number.isNaN(val) || (tipo_ajuste !== 'CONTEO_FISICO' && val <= 0) || (tipo_ajuste === 'CONTEO_FISICO' && val < 0)) {
-    throw new AppError('msj2: La cantidad ingresada es inválida.', 400);
+    throw new AppError('La cantidad ingresada es inválida.', 400);
   }
 
   const conn = await pool.getConnection();
@@ -560,7 +564,7 @@ router.post('/ajustes', requireRole('ADMINISTRADOR'), async (req, res) => {
       [id_producto]
     );
     if (!prod) throw new AppError('Producto no encontrado.', 404);
-    if (!prod.usa_inventario) throw new AppError('msj7: Este producto no tiene habilitado el control de inventario.', 409);
+    if (!prod.usa_inventario) throw new AppError(msj('msj7'), 409);
 
     await conn.query(
       'INSERT IGNORE INTO inventario_stock (id_producto, id_almacen, stock_actual, costo_promedio) VALUES (?, ?, 0, ?)',
@@ -580,7 +584,7 @@ router.post('/ajustes', requireRole('ADMINISTRADOR'), async (req, res) => {
       posterior = Number(val.toFixed(3));
       const diff = Number((posterior - anterior).toFixed(3));
       if (diff === 0) {
-        throw new AppError('msj2: La existencia contada es igual a la existencia teórica; no hay variación que ajustar.', 400);
+        throw new AppError('La existencia contada es igual a la existencia teórica; no hay variación que ajustar.', 400);
       }
       naturaleza = diff > 0 ? 'ENTRADA' : 'SALIDA';
       qtyAjustada = Math.abs(diff);
@@ -595,7 +599,7 @@ router.post('/ajustes', requireRole('ADMINISTRADOR'), async (req, res) => {
     }
 
     if (posterior < 0) {
-      throw new AppError(`msj3: Stock insuficiente. Existencia actual: ${anterior}, salida solicitada: ${qtyAjustada}.`, 409);
+      throw new AppError(`Stock insuficiente. Existencia actual: ${anterior}, salida solicitada: ${qtyAjustada}.`, 409);
     }
 
     if (id_lote) {
@@ -607,7 +611,7 @@ router.post('/ajustes', requireRole('ADMINISTRADOR'), async (req, res) => {
       const loteNuevo = naturaleza === 'ENTRADA'
         ? Number((Number(lote.cantidad_restante) + qtyAjustada).toFixed(3))
         : Number((Number(lote.cantidad_restante) - qtyAjustada).toFixed(3));
-      if (loteNuevo < 0) throw new AppError('msj3: Stock insuficiente en el lote seleccionado.', 409);
+      if (loteNuevo < 0) throw new AppError('Stock insuficiente en el lote seleccionado.', 409);
       await conn.query(
         "UPDATE lote_inventario SET cantidad_restante = ?, estatus = IF(? <= 0, 'AGOTADO', estatus) WHERE id_lote = ?",
         [loteNuevo, loteNuevo, id_lote]
@@ -667,7 +671,7 @@ router.post('/ajustes', requireRole('ADMINISTRADOR'), async (req, res) => {
         `INSERT INTO alerta_inventario (id_inventario, tipo_alerta, mensaje)
          SELECT ?, 'STOCK_MINIMO', ? FROM DUAL
          WHERE NOT EXISTS (SELECT 1 FROM alerta_inventario WHERE id_inventario = ? AND tipo_alerta = 'STOCK_MINIMO' AND atendida = 0)`,
-        [stock.id_inventario, `msj4: ${prod.descripcion} descendió al mínimo (${posterior} / ${stock.stock_minimo}).`, stock.id_inventario]
+        [stock.id_inventario, `${prod.descripcion} descendió al mínimo (${posterior} / ${stock.stock_minimo}).`, stock.id_inventario]
       );
     }
 
@@ -679,8 +683,8 @@ router.post('/ajustes', requireRole('ADMINISTRADOR'), async (req, res) => {
       existencia_nueva: posterior,
       alerta_minimo: alertaMinimo,
       mensaje: alertaMinimo
-        ? 'msj1: Ajuste registrado en Kardex. (msj4: Producto alcanzó stock mínimo)'
-        : 'msj1: Movimiento de inventario registrado correctamente en la bitácora (Kardex).',
+        ? `${msj('msj1')} (${msj('msj4')})`
+        : msj('msj1'),
     });
   } catch (err) {
     await conn.rollback();
@@ -755,7 +759,7 @@ router.get('/bajo-minimo', async (req, res) => {
 
 router.get('/bajo-minimo/export', requireRole('ADMINISTRADOR', 'EMPLEADO_CONFIANZA'), async (req, res) => {
   const items = await consultarBajoMinimo(req.query);
-  if (!items.length) throw new AppError('msj9: No hay productos por debajo del mínimo.', 404);
+  if (!items.length) throw new AppError(msj('msj9'), 404);
   await enviarArchivoTabla(res, {
     formato: req.query.formato || 'xlsx',
     filenameBase: 'productos_bajo_minimo',
@@ -865,7 +869,7 @@ router.get('/reporte-valuado', requireRole('ADMINISTRADOR', 'EMPLEADO_CONFIANZA'
 
 router.get('/reporte-valuado/export', requireRole('ADMINISTRADOR', 'EMPLEADO_CONFIANZA'), async (req, res) => {
   const data = await consultarReporteValuado(req.query);
-  if (!data.items.length) throw new AppError('msj9: Sin registros para exportar.', 404);
+  if (!data.items.length) throw new AppError(msj('msj9'), 404);
   await enviarArchivoTabla(res, {
     formato: req.query.formato || 'xlsx',
     filenameBase: 'reporte_valuado_inventario',
@@ -939,7 +943,7 @@ router.get('/reporte-movimientos', requireRole('ADMINISTRADOR', 'EMPLEADO_CONFIA
 
 router.get('/reporte-movimientos/export', requireRole('ADMINISTRADOR', 'EMPLEADO_CONFIANZA'), async (req, res) => {
   const rows = await consultarReporteMovimientos(req.query);
-  if (!rows.length) throw new AppError('msj9: Sin movimientos en el periodo seleccionado.', 404);
+  if (!rows.length) throw new AppError(msj('msj9'), 404);
   await enviarArchivoTabla(res, {
     formato: req.query.formato || 'xlsx',
     filenameBase: 'reporte_movimientos_inventario',
@@ -966,7 +970,7 @@ router.get('/reporte-movimientos/export', requireRole('ADMINISTRADOR', 'EMPLEADO
 async function consultarKardex(query) {
   const { id_producto, codigo, id_almacen, fecha_inicio, fecha_fin } = query;
   if (!id_producto && !String(codigo || '').trim()) {
-    throw new AppError('msj2: Selecciona un producto o captura su código para consultar el Kardex.', 400);
+    throw new AppError('Selecciona un producto o captura su código para consultar el Kardex.', 400);
   }
   if (fecha_inicio && fecha_fin && String(fecha_inicio) > String(fecha_fin)) {
     throw new AppError(msj('msj19', 'rango de fechas inválido'), 400);
@@ -988,7 +992,7 @@ async function consultarKardex(query) {
     );
     prod = p;
   }
-  if (!prod) throw new AppError('msj9: Producto no encontrado.', 404);
+  if (!prod) throw new AppError(msj('msj9', 'Producto no encontrado'), 404);
 
   const params = [prod.id_producto];
   const clauses = ['m.id_producto = ?'];
@@ -1035,7 +1039,7 @@ router.get('/kardex', requireRole('ADMINISTRADOR', 'EMPLEADO_CONFIANZA'), async 
 
 router.get('/kardex/export', requireRole('ADMINISTRADOR', 'EMPLEADO_CONFIANZA'), async (req, res) => {
   const data = await consultarKardex(req.query);
-  if (!data.movimientos.length) throw new AppError('msj9: El producto no tiene movimientos en el periodo.', 404);
+  if (!data.movimientos.length) throw new AppError('El producto no tiene movimientos en el periodo.', 404);
   await enviarArchivoTabla(res, {
     formato: req.query.formato || 'xlsx',
     filenameBase: `kardex_${data.producto.sku}`,
@@ -1096,7 +1100,7 @@ router.post('/movimientos', requireRole('ADMINISTRADOR', 'EMPLEADO_CONFIANZA'), 
 
   const qty = Number(cantidad);
   if (!id_producto || !id_almacen || !tipo_movimiento || !(qty > 0)) {
-    throw new AppError('msj2: Campos obligatorios inválidos (producto, almacén, tipo y cantidad > 0).', 400);
+    throw new AppError('Campos obligatorios inválidos (producto, almacén, tipo y cantidad > 0).', 400);
   }
 
   let naturaleza;
@@ -1126,14 +1130,14 @@ router.post('/movimientos', requireRole('ADMINISTRADOR', 'EMPLEADO_CONFIANZA'), 
         stock_anterior: r.stock_anterior,
         stock_nuevo: r.stock_nuevo,
         costo_promedio: r.costo_promedio,
-        mensaje: 'msj1: Movimiento registrado correctamente en Kardex.',
+        mensaje: msj('msj1'),
       });
     }
 
     // Entrada simple sin lote
     const [[prod]] = await conn.query('SELECT id_producto, usa_inventario, precio_costo FROM producto WHERE id_producto = ?', [id_producto]);
     if (!prod) throw new AppError('Producto no encontrado.', 404);
-    if (!prod.usa_inventario) throw new AppError('msj7: Este producto no tiene habilitado el control de inventario.', 409);
+    if (!prod.usa_inventario) throw new AppError(msj('msj7'), 409);
 
     const costoMov = Number(costo_unitario) > 0 ? Number(costo_unitario) : Number(prod.precio_costo);
     await conn.query(
@@ -1170,7 +1174,7 @@ router.post('/movimientos', requireRole('ADMINISTRADOR', 'EMPLEADO_CONFIANZA'), 
       stock_anterior: anterior,
       stock_nuevo: posterior,
       costo_promedio: Number(nuevoProm.toFixed(4)),
-      mensaje: 'msj1: Movimiento registrado correctamente en Kardex.',
+      mensaje: msj('msj1'),
     });
   } catch (err) {
     await conn.rollback();
@@ -1204,10 +1208,10 @@ router.post('/traspasos', requireRole('ADMINISTRADOR'), async (req, res) => {
   const { id_almacen_origen, id_almacen_destino, id_producto, cantidad, observaciones = '' } = req.body || {};
   const qty = Number(cantidad);
   if (!id_almacen_origen || !id_almacen_destino || !id_producto || !(qty > 0)) {
-    throw new AppError('msj2: Campos obligatorios: origen, destino, producto y cantidad > 0.', 400);
+    throw new AppError('Campos obligatorios: origen, destino, producto y cantidad > 0.', 400);
   }
   if (Number(id_almacen_origen) === Number(id_almacen_destino)) {
-    throw new AppError('msj2: El almacén origen y destino deben ser distintos.', 400);
+    throw new AppError('El almacén origen y destino deben ser distintos.', 400);
   }
 
   const conn = await pool.getConnection();
@@ -1219,13 +1223,13 @@ router.post('/traspasos', requireRole('ADMINISTRADOR'), async (req, res) => {
       [id_producto]
     );
     if (!prod) throw new AppError('Producto no encontrado.', 404);
-    if (!prod.usa_inventario) throw new AppError('msj7: Este producto no tiene habilitado el control de inventario.', 409);
+    if (!prod.usa_inventario) throw new AppError(msj('msj7'), 409);
 
     const [[orig]] = await conn.query(
       'SELECT id_inventario, stock_actual, costo_promedio FROM inventario_stock WHERE id_producto = ? AND id_almacen = ? FOR UPDATE',
       [id_producto, id_almacen_origen]
     );
-    if (!orig) throw new AppError('msj3: Stock insuficiente en el almacén origen.', 409);
+    if (!orig) throw new AppError(msj('msj3'), 409);
 
     await conn.query(
       'INSERT IGNORE INTO inventario_stock (id_producto, id_almacen, stock_actual, costo_promedio) VALUES (?, ?, 0, ?)',
@@ -1267,10 +1271,10 @@ router.post('/traspasos', requireRole('ADMINISTRADOR'), async (req, res) => {
       });
       const disp = lotesVigentes.reduce((a, l) => a + Number(l.cantidad_restante), 0);
       if (disp === 0 && allLots.length > 0) {
-        throw new AppError('msj6: Operación bloqueada: las existencias en origen corresponden a lotes caducados.', 409);
+        throw new AppError(msj('msj6'), 409);
       }
       if (disp < qty) {
-        throw new AppError(`msj3: Stock vigente insuficiente en almacén origen (${disp} disponibles).`, 409);
+        throw new AppError(`Stock vigente insuficiente en almacén origen (${disp} disponibles).`, 409);
       }
 
       let pendiente = qty;
@@ -1338,7 +1342,7 @@ router.post('/traspasos', requireRole('ADMINISTRADOR'), async (req, res) => {
       }
     } else {
       if (origAnt < qty) {
-        throw new AppError(`msj3: Stock insuficiente en almacén origen (${origAnt} disponibles).`, 409);
+        throw new AppError(`Stock insuficiente en almacén origen (${origAnt} disponibles).`, 409);
       }
       await conn.query(
         'INSERT INTO detalle_traspaso (id_traspaso, id_producto, cantidad) VALUES (?, ?, ?)',
@@ -1373,7 +1377,7 @@ router.post('/traspasos', requireRole('ADMINISTRADOR'), async (req, res) => {
       folio,
       origen_nuevo: finalOrig,
       destino_nuevo: finalDest,
-      mensaje: 'msj1: Traspaso completado y registrado con movimiento dual en Kardex.',
+      mensaje: 'Traspaso completado y registrado con movimiento dual en Kardex.',
     });
   } catch (err) {
     await conn.rollback();
@@ -1387,7 +1391,7 @@ router.post('/traspasos', requireRole('ADMINISTRADOR'), async (req, res) => {
 router.post('/descuento-venta', async (req, res) => {
   const { id_almacen = 1, folio_venta = null, items = [] } = req.body || {};
   if (!Array.isArray(items) || !items.length) {
-    throw new AppError('msj2: Debe especificar al menos un producto para descontar.', 400);
+    throw new AppError('Debe especificar al menos un producto para descontar.', 400);
   }
 
   const folioRef = folio_venta || `SIM-${Date.now().toString().slice(-6)}`;
@@ -1400,7 +1404,7 @@ router.post('/descuento-venta', async (req, res) => {
     for (const item of items) {
       const idProd = Number(item.id_producto);
       const qty = Number(item.cantidad);
-      if (!idProd || !(qty > 0)) throw new AppError('msj2: Cantidad o producto inválido en carrito.', 400);
+      if (!idProd || !(qty > 0)) throw new AppError('Cantidad o producto inválido en carrito.', 400);
 
       const [[prod]] = await conn.query(
         'SELECT id_producto, sku, descripcion, modalidad_venta, usa_inventario FROM producto WHERE id_producto = ? AND activo = 1',
@@ -1461,7 +1465,7 @@ router.post('/descuento-venta', async (req, res) => {
       resultados,
       alertas_minimo: alertasMinimo,
       mensaje: alertasMinimo > 0
-        ? `Descuento PEPS aplicado (${folioRef}). msj4: ${alertasMinimo} producto(s) alcanzaron su stock mínimo.`
+        ? `Descuento PEPS aplicado (${folioRef}). ${alertasMinimo} producto(s) alcanzaron su stock mínimo.`
         : `Descuento PEPS aplicado correctamente (${folioRef}).`,
     });
   } catch (err) {

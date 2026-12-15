@@ -53,10 +53,10 @@ INSERT IGNORE INTO promocion_producto (
 INSERT IGNORE INTO historial_precio_costo (
   id_producto, id_usuario, origen_cambio, costo_anterior, costo_nuevo, precio_anterior, precio_nuevo, motivo
 ) VALUES
-  (1, 1, 'ALTA', 0.00, 10.50, 0.00, 15.00, 'Carga inicial de catálogo v2.3'),
-  (2, 1, 'ALTA', 0.00, 13.80, 0.00, 18.00, 'Carga inicial de catálogo v2.3'),
-  (3, 1, 'ALTA', 0.00, 24.00, 0.00, 30.00, 'Carga inicial de catálogo v2.3'),
-  (4, 1, 'ALTA', 0.00, 11.00, 0.00, 15.00, 'Carga inicial de catálogo v2.3'),
+  (1, 1, 'ALTA', 0.00, 10.50, 0.00, 15.00, 'Carga inicial de catálogo'),
+  (2, 1, 'ALTA', 0.00, 13.80, 0.00, 18.00, 'Carga inicial de catálogo'),
+  (3, 1, 'ALTA', 0.00, 24.00, 0.00, 30.00, 'Carga inicial de catálogo'),
+  (4, 1, 'ALTA', 0.00, 11.00, 0.00, 15.00, 'Carga inicial de catálogo'),
   (5, 1, 'ALTA', 0.00, 55.00, 0.00, 75.00, 'Carga inicial kit despensa básica'),
   (6, 1, 'ALTA', 0.00, 48.00, 0.00, 50.00, 'Carga inicial servicio sin inventario');
 
@@ -91,5 +91,5 @@ INSERT IGNORE INTO movimiento_inventario (
   (3, 2, 1, 3,    2, 'ENTRADA_STOCK', 'ENTRADA', 15.000,  8.000, 23.000, 13.8000, 207.00, 'Recepción lote LOT-LEC-2026B', 'LOTE', 3);
 
 INSERT IGNORE INTO alerta_inventario (id_inventario, id_lote, tipo_alerta, mensaje, atendida) VALUES
-  (3, NULL, 'STOCK_MINIMO', 'msj4: Leche Entera Pasteurizada 1 L por debajo del mínimo en Mostrador (23 / 25).', 0),
-  (3, 1, 'PROXIMO_CADUCAR', 'msj5: Lote LOT-LEC-2026A próximo a caducar en menos de 30 días.', 0);
+  (3, NULL, 'STOCK_MINIMO', 'Leche Entera Pasteurizada 1 L por debajo del mínimo en Mostrador (23 / 25).', 0),
+  (3, 1, 'PROXIMO_CADUCAR', 'Lote LOT-LEC-2026A próximo a caducar en menos de 30 días.', 0);

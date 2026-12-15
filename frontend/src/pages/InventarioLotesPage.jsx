@@ -155,7 +155,7 @@ export default function InventarioLotesPage({ lotes, productos, almacenes, onCha
                 </tr>
               ))}
               {!filtrados.length && (
-                <tr><td colSpan={esEmpleado ? 7 : 8} style={{ color: 'var(--grey-500)' }}>msj9: Sin lotes para este filtro.</td></tr>
+                <tr><td colSpan={esEmpleado ? 7 : 8} style={{ color: 'var(--grey-500)' }}>Sin lotes para este filtro.</td></tr>
               )}
             </tbody>
           </table>

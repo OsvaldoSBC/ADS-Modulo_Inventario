@@ -295,7 +295,7 @@ export default function ProductoFormPage({ catalogos, productos, editingId, onSe
                 </option>
               ))}
             </select>
-            <span className="badge purple">MP-CU10</span>
+            <span className="badge purple">Ficha técnica</span>
           </div>
         </div>
 
@@ -475,7 +475,7 @@ export default function ProductoFormPage({ catalogos, productos, editingId, onSe
               </div>
 
               <div className="field">
-                <label htmlFor="pf-red">Redondeo (F3)</label>
+                <label htmlFor="pf-red">Redondeo comercial</label>
                 <select
                   id="pf-red"
                   value={form.regla_redondeo}
@@ -626,7 +626,7 @@ export default function ProductoFormPage({ catalogos, productos, editingId, onSe
             {form.modalidad_venta === 'KIT' && (
               <div style={{ border: '1px solid var(--blue-200)', borderRadius: 10, padding: 14 }}>
                 <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 10 }}>
-                  <strong style={{ fontSize: 13 }}>Componentes del Kit (F2)</strong>
+                  <strong style={{ fontSize: 13 }}>Componentes del Kit</strong>
                   <button
                     type="button"
                     className="btn btn-soft btn-sm"
@@ -773,7 +773,7 @@ export default function ProductoFormPage({ catalogos, productos, editingId, onSe
 
             {form.id_producto && (
               <div className="field">
-                <label htmlFor="pf-motivo">Motivo obligatorio de modificación (MP-RN11) *</label>
+                <label htmlFor="pf-motivo">Motivo obligatorio de modificación *</label>
                 <input
                   id="pf-motivo"
                   required
@@ -817,8 +817,8 @@ export default function ProductoFormPage({ catalogos, productos, editingId, onSe
       <section className="main-card">
         <div className="main-card-header">
           <div>
-            <h2>Historial inmutable de precios y costos</h2>
-            <div className="main-card-sub">Auditoría protegida por triggers contra modificación o borrado (MP-RN14)</div>
+            <h2>Historial de precios y costos</h2>
+            <div className="main-card-sub">Registro histórico protegido contra modificación o borrado</div>
           </div>
         </div>
         <div className="table-wrap">
@@ -853,7 +853,7 @@ export default function ProductoFormPage({ catalogos, productos, editingId, onSe
 
       <Modal
         open={pinModalOpen}
-        title="Autorización requerida (msj15)"
+        title="Autorización requerida"
         onClose={() => setPinModalOpen(false)}
         footer={
           <>
@@ -909,8 +909,8 @@ export default function ProductoFormPage({ catalogos, productos, editingId, onSe
         }
       >
         <p style={{ margin: 0, lineHeight: 1.5 }}>
-          Si el producto <strong>{form.descripcion}</strong> cuenta con historial de ventas o Kardex (MP-RN15), el sistema
-          bloqueará la eliminación física (<code>msj17</code>) y permitirá únicamente marcarlo como inactivo.
+          Si el producto <strong>{form.descripcion}</strong> cuenta con historial de ventas o movimientos en Kardex, el sistema
+          conservará su historial y permitirá únicamente marcarlo como inactivo.
         </p>
       </Modal>
     </>

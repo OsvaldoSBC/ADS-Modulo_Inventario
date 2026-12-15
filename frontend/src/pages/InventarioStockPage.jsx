@@ -232,7 +232,7 @@ export default function InventarioStockPage({
                     {!esEmpleado && <td>${Number(s.costo_promedio).toFixed(2)}</td>}
                     <td>
                       {s.bajo_minimo ? (
-                        <span className="badge warn">Bajo mínimo (msj4)</span>
+                        <span className="badge warn">Bajo mínimo</span>
                       ) : (
                         <span className="badge ok">Óptimo</span>
                       )}
@@ -242,7 +242,7 @@ export default function InventarioStockPage({
                 {!stockFiltrado.length && (
                   <tr>
                     <td colSpan={esEmpleado ? 7 : 8} style={{ color: 'var(--grey-500)' }}>
-                      msj9: No se encontraron existencias con ese criterio de búsqueda.
+                      No se encontraron existencias con ese criterio de búsqueda.
                     </td>
                   </tr>
                 )}
@@ -304,7 +304,7 @@ export default function InventarioStockPage({
             )}
 
             {prodRef && !prodRef.usa_inventario ? (
-              <ToastBanner toast={{ type: 'err', message: 'msj7: Este producto no tiene habilitado el control de inventario.' }} />
+              <ToastBanner toast={{ type: 'err', message: 'Este producto no tiene habilitado el control de inventario.' }} />
             ) : (
               <form className="form-grid" onSubmit={handleRegistrarEntrada}>
                 <div className="field">
@@ -430,7 +430,7 @@ export default function InventarioStockPage({
                 {!bajos.length && (
                   <tr>
                     <td colSpan={8} style={{ color: 'var(--grey-500)' }}>
-                      msj9: No existen productos por debajo de su stock mínimo en este filtro.
+                      No existen productos por debajo de su stock mínimo en este filtro.
                     </td>
                   </tr>
                 )}

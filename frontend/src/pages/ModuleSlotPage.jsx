@@ -171,7 +171,7 @@ export default function ModuleSlotPage({ moduleDef, onSelectModule }) {
           <div className="main-card-header">
             <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
               <IconDatabase size={18} color="var(--blue-dark)" />
-              <h2>Contrato API y tablas int_*</h2>
+              <h2>Contrato de integración del módulo</h2>
             </div>
           </div>
           <div className="main-card-body" style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>

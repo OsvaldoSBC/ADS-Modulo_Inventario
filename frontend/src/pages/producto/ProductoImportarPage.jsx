@@ -22,7 +22,7 @@ export default function ProductoImportarPage({ onChanged }) {
   async function prevalidar(e) {
     e.preventDefault();
     if (!archivo) {
-      setToast({ type: 'err', message: 'msj2: Seleccione un archivo .xlsx para prevalidar.' });
+      setToast({ type: 'err', message: 'Seleccione un archivo .xlsx para prevalidar.' });
       return;
     }
     setBusy(true);
@@ -75,7 +75,7 @@ export default function ProductoImportarPage({ onChanged }) {
         <div className="main-card-header">
           <div>
             <h2>Importar catálogo desde Excel (.xlsx)</h2>
-            <div className="main-card-sub">Validación previa de estructura, duplicados, departamentos y márgenes en transacción ACID</div>
+            <div className="main-card-sub">Validación previa de estructura, duplicados, departamentos y márgenes</div>
           </div>
           <button type="button" className="btn btn-soft btn-sm" onClick={descargarPlantilla}>
             <IconDownload size={15} /> Descargar plantilla oficial

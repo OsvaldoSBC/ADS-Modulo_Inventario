@@ -37,14 +37,14 @@ export default function InventarioKardexPage({ productos, almacenes, catalogos, 
     if (e) e.preventDefault();
     setToast(null);
     if (!kForm.id_producto) {
-      setToast({ type: 'err', message: 'msj2: Selecciona un producto para consultar el Kardex.' });
+      setToast({ type: 'err', message: 'Selecciona un producto para consultar el Kardex.' });
       return;
     }
     try {
       const res = await api.inventario.kardex(kForm);
       setKardexData(res);
       if (!res.movimientos.length) {
-        setToast({ type: 'warn', message: 'msj9: El producto no registra movimientos en el periodo elegido.' });
+        setToast({ type: 'warn', message: 'El producto no registra movimientos en el periodo elegido.' });
       }
     } catch (err) {
       setToast({ type: 'err', message: err.message });
@@ -58,7 +58,7 @@ export default function InventarioKardexPage({ productos, almacenes, catalogos, 
       const res = await api.inventario.reporteMovimientos(mForm);
       setMovRows(res);
       if (!res.length) {
-        setToast({ type: 'warn', message: 'msj9: No se encontraron movimientos en el periodo seleccionado.' });
+        setToast({ type: 'warn', message: 'No se encontraron movimientos en el periodo seleccionado.' });
       }
     } catch (err) {
       setToast({ type: 'err', message: err.message });
@@ -186,7 +186,7 @@ export default function InventarioKardexPage({ productos, almacenes, catalogos, 
                   </tr>
                 ))}
                 {!kardexData.movimientos.length && (
-                  <tr><td colSpan={9} style={{ color: 'var(--grey-500)' }}>msj9: Sin movimientos registrados para este criterio.</td></tr>
+                  <tr><td colSpan={9} style={{ color: 'var(--grey-500)' }}>Sin movimientos registrados para este criterio.</td></tr>
                 )}
               </tbody>
             </table>
@@ -299,7 +299,7 @@ export default function InventarioKardexPage({ productos, almacenes, catalogos, 
                   );
                 })}
                 {!movRows.length && (
-                  <tr><td colSpan={9} style={{ color: 'var(--grey-500)' }}>msj9: Sin movimientos en los criterios seleccionados.</td></tr>
+                  <tr><td colSpan={9} style={{ color: 'var(--grey-500)' }}>Sin movimientos en los criterios seleccionados.</td></tr>
                 )}
               </tbody>
             </table>

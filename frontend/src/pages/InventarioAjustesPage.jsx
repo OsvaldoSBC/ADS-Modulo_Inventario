@@ -74,7 +74,7 @@ export default function InventarioAjustesPage({ productos, almacenes, lotes, onC
     e.preventDefault();
     setToast(null);
     if (!form.motivo.trim() || form.cantidad === '') {
-      setToast({ type: 'err', message: 'msj2: Captura la cantidad y el motivo obligatorio del ajuste.' });
+      setToast({ type: 'err', message: 'Captura la cantidad y el motivo obligatorio del ajuste.' });
       return;
     }
     setConfirmOpen(true);

@@ -182,7 +182,7 @@ export default function DashboardPage({ resumen, alertas, onNavigate }) {
                 {!alertas.length && (
                   <tr>
                     <td colSpan={3} style={{ color: 'var(--grey-500)' }}>
-                      msj9: No hay alertas activas actualmente.
+                      No hay alertas activas actualmente.
                     </td>
                   </tr>
                 )}

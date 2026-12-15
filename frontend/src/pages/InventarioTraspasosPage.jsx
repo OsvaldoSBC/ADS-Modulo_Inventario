@@ -54,11 +54,11 @@ export default function InventarioTraspasosPage({ productos, almacenes, onChange
     e.preventDefault();
     setToast(null);
     if (!form.id_almacen_origen || !form.id_almacen_destino || !form.id_producto || !(Number(form.cantidad) > 0)) {
-      setToast({ type: 'err', message: 'msj2: Completa origen, destino, producto y cantidad válida.' });
+      setToast({ type: 'err', message: 'Completa origen, destino, producto y cantidad válida.' });
       return;
     }
     if (form.id_almacen_origen === form.id_almacen_destino) {
-      setToast({ type: 'err', message: 'msj2: El almacén origen y destino deben ser distintos.' });
+      setToast({ type: 'err', message: 'El almacén origen y destino deben ser distintos.' });
       return;
     }
     setConfirmOpen(true);
@@ -185,7 +185,7 @@ export default function InventarioTraspasosPage({ productos, almacenes, onChange
       <ConfirmModal
         open={confirmOpen}
         title="Confirmar traspaso entre almacenes"
-        message="Se descontará el inventario del almacén origen y se ingresará en el destino en una transacción ACID:"
+        message="Se descontará el inventario del almacén origen y se ingresará en el destino:"
         details={[
           { label: 'Origen', value: almOrigName },
           { label: 'Destino', value: almDestName },

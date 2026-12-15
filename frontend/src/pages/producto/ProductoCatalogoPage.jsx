@@ -60,7 +60,7 @@ export default function ProductoCatalogoPage({ catalogos, searchQuery, onEditPro
         Object.entries({ q, id_departamento: depto, id_proveedor: prov, estado, formato }).filter(([, v]) => v)
       ).toString();
       await downloadFile(`/productos/exportar?${qs}`, `catalogo_productos.${formato}`);
-      setToast({ type: 'ok', message: 'msj18: Operación realizada correctamente en el catálogo de productos.' });
+      setToast({ type: 'ok', message: 'Operación realizada correctamente en el catálogo de productos.' });
     } catch (err) {
       setToast({ type: 'err', message: err.message });
     }
@@ -94,7 +94,7 @@ export default function ProductoCatalogoPage({ catalogos, searchQuery, onEditPro
                 <IconBox size={24} />
               </div>
               <span className="badge" style={{ background: 'rgba(255,255,255,0.18)', color: '#fff' }}>
-                Fórmula F2
+                Paquetes
               </span>
             </div>
             <div className="hero-value">{kitsVisibles}</div>
@@ -131,7 +131,7 @@ export default function ProductoCatalogoPage({ catalogos, searchQuery, onEditPro
         <div className="main-card-header">
           <div>
             <h2>Catálogo de Productos</h2>
-            <div className="main-card-sub">Búsqueda por código o descripción (comodín %), existencias y cálculo F2 de kits</div>
+            <div className="main-card-sub">Búsqueda por código o descripción (comodín %), existencias y cálculo automático de kits</div>
           </div>
           {puedeAdmin && (
             <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>

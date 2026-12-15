@@ -136,7 +136,7 @@ export default function InventarioValuadoPage({ almacenes, catalogos }) {
                 </React.Fragment>
               ))}
               {!data.items.length && (
-                <tr><td colSpan={8} style={{ color: 'var(--grey-500)' }}>msj9: No se encontraron registros para el filtro seleccionado.</td></tr>
+                <tr><td colSpan={8} style={{ color: 'var(--grey-500)' }}>No se encontraron registros para el filtro seleccionado.</td></tr>
               )}
             </tbody>
           </table>

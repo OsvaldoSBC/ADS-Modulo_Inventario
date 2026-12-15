@@ -89,7 +89,7 @@ export default function ProductoPromocionesPage({ productos }) {
             <div className="main-card-sub">Descuentos por rango de cantidad y vigencia con validación de margen</div>
           </div>
           <span className="badge purple">
-            <IconSparkles size={13} /> MP-CU12
+            <IconSparkles size={13} /> Vigencias
           </span>
         </div>
         <div className="main-card-body">
@@ -249,7 +249,7 @@ export default function ProductoPromocionesPage({ productos }) {
               {!promos.length && (
                 <tr>
                   <td colSpan={7} style={{ textAlign: 'center', padding: 20, color: 'var(--grey-500)' }}>
-                    msj9: No se encontraron registros para mostrar.
+                    No se encontraron registros para mostrar.
                   </td>
                 </tr>
               )}

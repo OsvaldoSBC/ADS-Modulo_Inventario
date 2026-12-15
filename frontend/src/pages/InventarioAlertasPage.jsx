@@ -121,7 +121,7 @@ export default function InventarioAlertasPage({ almacenes, onChanged }) {
                 </tr>
               ))}
               {!alertas.length && (
-                <tr><td colSpan={7} style={{ color: 'var(--grey-500)' }}>msj9: No hay alertas registradas para este filtro.</td></tr>
+                <tr><td colSpan={7} style={{ color: 'var(--grey-500)' }}>No hay alertas registradas para este filtro.</td></tr>
               )}
             </tbody>
           </table>
