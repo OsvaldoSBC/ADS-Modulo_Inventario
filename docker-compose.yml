@@ -1,0 +1,28 @@
+services:
+  mysql:
+    image: mysql:8.0.46
+    container_name: abarrotec_pos_mysql
+    restart: unless-stopped
+    command: --character-set-server=utf8mb4 --collation-server=utf8mb4_unicode_ci
+    environment:
+      MYSQL_ROOT_PASSWORD: ${DB_ROOT_PASSWORD:-root}
+      MYSQL_DATABASE: ${DB_NAME:-abarrotec_pos}
+      MYSQL_USER: ${DB_USER:-abarrotec}
+      MYSQL_PASSWORD: ${DB_PASS:-abarrotec123}
+    ports:
+      - "${DB_PORT:-3306}:3306"
+    volumes:
+      - mysql_data:/var/lib/mysql
+      - ./db/integracion/01_int_tablas.sql:/docker-entrypoint-initdb.d/01_int_tablas.sql:ro
+      - ./db/producto/01_producto.sql:/docker-entrypoint-initdb.d/02_producto.sql:ro
+      - ./db/inventario/01_inventario.sql:/docker-entrypoint-initdb.d/03_inventario.sql:ro
+      - ./db/integracion/02_int_datos_prueba.sql:/docker-entrypoint-initdb.d/04_int_datos_prueba.sql:ro
+      - ./db/datos_prueba.sql:/docker-entrypoint-initdb.d/05_datos_prueba.sql:ro
+    healthcheck:
+      test: ["CMD", "mysqladmin", "ping", "-h", "localhost", "-uroot", "-p${DB_ROOT_PASSWORD:-root}"]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+
+volumes:
+  mysql_data:
