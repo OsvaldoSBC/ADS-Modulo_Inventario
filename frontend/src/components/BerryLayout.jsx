@@ -8,6 +8,7 @@ import {
   IconChevronRight,
   IconSun,
   IconMoon,
+  IconRefresh,
 } from '@tabler/icons-react';
 import { useAuth } from '../context/AuthContext.jsx';
 import { useTheme } from '../context/ThemeContext.jsx';
@@ -201,6 +202,21 @@ export default function BerryLayout({
                   <strong style={{ fontSize: 13.5 }}>{user?.nombre_completo}</strong>
                   <span style={{ fontSize: 12, color: 'var(--grey-500)' }}>@{user?.username} · {user?.rol}</span>
                 </div>
+                {import.meta.env.VITE_DEMO_MODE === 'true' && (
+                  <button
+                    type="button"
+                    className="dropdown-item"
+                    onClick={async () => {
+                      setProfileOpen(false);
+                      const { resetDemoData } = await import('../demoEngine.js');
+                      resetDemoData();
+                      window.location.reload();
+                    }}
+                  >
+                    <IconRefresh size={17} />
+                    <span>Restablecer datos</span>
+                  </button>
+                )}
                 <button
                   type="button"
                   className="dropdown-item danger"

@@ -17,6 +17,10 @@ function toQuery(params = {}) {
 }
 
 async function request(path, options = {}) {
+  if (import.meta.env.VITE_DEMO_MODE === 'true') {
+    const { demoRequest } = await import('./demoEngine.js');
+    return demoRequest(path, options);
+  }
   const token = getToken();
   const isFormData = typeof FormData !== 'undefined' && options.body instanceof FormData;
   const headers = {
@@ -38,6 +42,10 @@ async function request(path, options = {}) {
 }
 
 export async function downloadFile(path, fallbackFilename = 'reporte.xlsx', options = {}) {
+  if (import.meta.env.VITE_DEMO_MODE === 'true') {
+    const { demoDownload } = await import('./demoEngine.js');
+    return demoDownload(path, fallbackFilename, options);
+  }
   const token = getToken();
   const headers = {
     ...(options.body ? { 'Content-Type': 'application/json' } : {}),
